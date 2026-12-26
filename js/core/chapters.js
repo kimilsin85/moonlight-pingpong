@@ -14,9 +14,11 @@ export function placeOf(d, wave) {
   return `${i + 1}-${n > v.waves ? '보스' : n}`;
 }
 
-// 1장은 정해진 곡선을, 2장부터는 첫 웨이브와 마지막 웨이브 사이를 일정한 비율로 오른다.
+// 장 안에서 몇 번째 웨이브인지(0부터). 장마다 능력을 새로 키우므로 적과 능력의 세기도 여기에 맞춘다.
+export const stepOf = (d, wave) => wave - d.chapters.list[chapterAt(d, wave)].first;
+
+// 장마다 같은 곡선으로 단단해지고, 뒤 장일수록 rate배 높다.
 export function monsterHp(c, d, wave) {
-  const v = d.chapters.list[chapterAt(d, wave)], n = wave - 1;
-  if (!v.hp) return c.monsterHp + c.monsterHpGrow * n + c.monsterHpCurve * n * n;
-  return Math.round(v.hp[0] * (v.hp[1] / v.hp[0]) ** ((wave - v.first) / (v.waves - 1)));
+  const n = stepOf(d, wave);
+  return Math.round((c.monsterHp + c.monsterHpGrow * n + c.monsterHpCurve * n * n) * (d.chapters.list[chapterAt(d, wave)].rate || 1));
 }

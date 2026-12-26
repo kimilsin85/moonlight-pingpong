@@ -8,7 +8,7 @@ import { phaseOf, gather, surge, stepLaser, launch, stepBodies, curve } from './
 import { giveTraits, stepTraits, turnFace, traitKill, blink } from './traits.js';
 import { stepWeapons, stepSwarm } from './weapons.js';
 import { spawnBoss, stepBoss, stepShots, bossOf, bossBreach, weakSpot } from './boss.js';
-import { chapterAt, bossAt, placeOf, monsterHp } from './chapters.js';
+import { chapterAt, bossAt, placeOf, stepOf, monsterHp } from './chapters.js';
 
 const KEEP = ['phase', 'time', 'wave', 'hp', 'safe', 'score', 'broken', 'caught', 'combo', 'comboT', 'bestCombo', 'nextId', 'mobs', 'queue', 'untilRow', 'x', 'y', 'tx', 'aim', 'manual', 'hand', 'point', 'cool', 'balls',
   'level', 'xp', 'gems', 'owned', 'evolved', 'rerolls', 'cards', 'todo', 'dice', 'uniq', 'magnet', 'reborn', 'poisonT', 'stormT', 'sparkT', 'judgeT', 'shots', 'won', 'continues', 'proj', 'orbs', 'timers', 'spin', 'time2', 'swarmT', 'dealt', 'since', 'power5', 'slowT', 'stopT', 'guard', 'guardT', 'quakeT', 'goldT', 'seen', 'charge', 'bodies', 'laser', 'chargeT'];
@@ -50,7 +50,7 @@ export class Game {
   get guardEvery() { return has(this, 'armor') ? this.c.guardEveryArmor : this.c.guardEvery; }
   get home() { return floorY(this.c) - 14; } // 자동 조작일 때 토끼가 서는 높이
   get needXp() { return this.c.xpBase + this.c.xpStep * (this.level - 1); }
-  get power() { return 1 + this.c.powerPerWave * (this.wave - 1); } // 독과 번개는 웨이브에 맞춰 강해진다.
+  get power() { return 1 + this.c.powerPerWave * stepOf(this.d, this.wave); } // 독과 번개는 웨이브에 맞춰 강해진다.
   get lunar() { return phaseOf(this); } // 이번 웨이브의 달
   surge(angle = this.aim) { this.lock = null; return surge(this, angle); }
   get chill() { return this.stopT > 0 ? 0 : this.slowT > 0 ? this.c.frostRate : 1; } // 냉기로 느려진 정도
@@ -246,7 +246,7 @@ export class Game {
     if (this.value('split') && !b.small && this.rng.next() * 100 < this.value('split')) this.shards(b.x, b.y, 1);
     if (this.value('bolt') && this.rng.next() < c.boltChance) this.bolt(m);
     // 강타, 되치기, 치명타를 차례로 곱하고, 조합 분석에는 늘어난 몫만큼 나눠 적는다.
-    const base = c.ballDamage * rate, heavy = this.value('heavy') ? (1 + this.value('heavy') / 100) * (1 + c.heavyGrow * (this.wave - 1)) : 1, hop = b.hop && synergy(this, 'rebound') ? c.reboundRate : 1;
+    const base = c.ballDamage * rate, heavy = this.value('heavy') ? (1 + this.value('heavy') / 100) * (1 + c.heavyGrow * stepOf(this.d, this.wave)) : 1, hop = b.hop && synergy(this, 'rebound') ? c.reboundRate : 1;
     const crit = this.value('crit') && this.rng.next() * 100 < this.value('crit') + (synergy(this, 'snipe') ? c.snipeStep * (b.thru || 0) : 0), big = b.r ? this.d.moon.phases.full.rate : 1, times = crit ? (has(this, 'hunter') ? c.critRateHunter : c.critRate) : 1;
     const guarded = m.trait === 'shield' && b.y > m.y + 12, src = b.small ? b.from || 'split' : b.smash ? 'smash' : b.in?.includes(m.id) ? 'pierce' : b.gold ? 'gold' : b.moon ? 'moon' : 'ball';
     if (crit && has(this, 'hunter')) { const to = this.nearest(b.x, b.y, m), d = to && Math.hypot(to.x - b.x, to.y - b.y); if (d > 1) { b.vx = (to.x - b.x) / d; b.vy = (to.y - b.y) / d; } }
@@ -376,15 +376,12 @@ export class Game {
     const c = this.c, R = this.d.chapters.reward;
     this.wave = this.d.chapters.list[this.chapter + 1].first;
     this.time = (this.wave - 1) * c.waveTime;
-    Object.assign(this, { hp: c.playerHp, continues: Math.min(c.continues, this.continues + R.friend), safe: 2, combo: 0, shots: [], proj: [], bodies: [], laser: null, slowT: 0, stopT: 0, swarmT: 8, queue: [], untilRow: 0, seen: [...this.seen], x: c.cols * c.cell / 2, tx: c.cols * c.cell / 2, y: this.home, point: null });
-    this.balls = this.balls.filter(b => !b.small && !b.temp);
-    for (const b of this.balls) Object.assign(b, { s: 'ready', in: [], t: 0 });
-    for (let i = 0; i < R.gems; i++) this.gems.push({ id: this.nextId++, x: 40 + i * 26 % 290, y: 60, t: 0, pull: true });
+    // 능력, 레벨, 공, 초유니크를 모두 처음 상태로 되돌린다. 점수와 이어하기만 가져간다.
+    const keep = { score: this.score, broken: this.broken, caught: this.caught, bestCombo: this.bestCombo, seen: this.seen, wave: this.wave, time: this.time, nextId: this.nextId, continues: Math.min(c.continues, this.continues + R.friend), safe: 2 };
+    const events = this.events; this.reset(this.rng.s); Object.assign(this, keep, { events, mobs: [], queue: [], untilRow: 0 });
     this.phase = 'play';
     for (let y = 150; y > -40;) { const gap = this.nextRow(y); y -= gap; if (y <= -40) this.untilRow = -26 - y; }
-    this.todo = ['dice'];
     this.emit('chapter', { n: this.chapter });
-    this.openNext();
     return true;
   }
 

@@ -239,18 +239,18 @@ test('보너스 보상: 고를 것이 적으면 보급을 채우고, 4종 이상
   g = mk({ orbit: 1, blast: 1, split: 2, bolt: 1 }); const was = g.cards.list.map(v => v.id).sort().join(); assert.ok(g.reroll()); assert.equal(g.rerolls, 0); assert.ok(g.cards.list.every(v => v.lv > 0)); assert.notEqual(g.cards.list.map(v => v.id).sort().join(), was);
 });
 
-test('장: 보스를 이기면 능력을 지닌 채 다음 장으로, 마지막 보스를 이기면 승리', () => {
+test('장: 보스를 이기면 능력이 처음으로 돌아간 채 다음 장으로, 마지막 보스를 이기면 승리', () => {
   const g = new Game({ ...cfg, balance: { ...c, continues: 3 } }, 3); g.owned = { orbit: 2 }; g.hp = 1; g.continues = 1;
   const L = cfg.chapters.list, win = () => { g.shots = []; spawnBoss(g); bossOf(g).y = 60; g.hurt(bossOf(g), 1e9, 'ball'); assert.equal(g.phase, 'finale'); g.lastShot(); };
   for (let i = 0; i < L.length; i++) {
     g.wave = L[i].first + L[i].waves; assert.equal(g.chapter, i); assert.equal(g.place, `${i + 1}-보스`); assert.equal(g.boss.wave, g.wave); win();
     if (i === L.length - 1) break;
     assert.equal(g.phase, 'clear'); const s = new Game(cfg, 1); s.load(g.save()); assert.equal(s.phase, 'clear');
-    assert.ok(g.nextChapter()); assert.deepEqual([g.hp, g.owned.orbit, g.place, g.phase], [c.playerHp, 2, `${i + 2}-1`, 'dice']); rollDice(g); takeDice(g); while (g.phase === 'card') g.pick(0);
+    assert.ok(g.nextChapter()); assert.deepEqual([g.hp, g.owned, g.uniq, g.level, g.balls.length, g.power, g.place, g.phase], [c.playerHp, {}, [], 1, c.startBalls, 1, `${i + 2}-1`, 'play']); assert.ok(g.score > 0); g.owned = { orbit: 2 }; g.uniq = ['sword'];
     g.gems = []; g.step(DT); assert.equal(g.wave, L[i + 1].first);
   }
-  assert.ok(g.won && g.phase === 'over'); assert.equal(g.continues, 3);
-  for (let i = 1; i < L.length; i++) assert.ok(g.hpAt(L[i].first) >= g.hpAt(L[i].first - 2) * .7); // 새 장의 첫 웨이브는 숨을 고를 만큼만 쉽다.
+  assert.ok(g.won && g.phase === 'over'); assert.equal(g.continues, 1); // 이어하기는 판 전체에서 3번뿐이다.
+  for (let i = 1; i < L.length; i++) assert.ok(g.hpAt(L[i].first + 3) > g.hpAt(L[i - 1].first + 3)); // 같은 순서의 웨이브는 뒤 장이 더 단단하다.
 });
 test('해파리는 둘로 나뉘고, 여우는 한 번 자리를 옮긴다', () => {
   const g = new Game(cfg, 3); g.balls = []; g.mobs = [{ id: 1, trait: 'jelly', x: 100, y: 200, hp: 40, max: 40, w: 11, psn: 0 }]; g.hurt(g.mobs[0], 99, 'ball');

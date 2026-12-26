@@ -21,21 +21,17 @@
    "name": "거울 호수",
    "first": 11,
    "waves": 7,
-   "balls": 1,
+   "balls": 2,
    "monsters": [
     "crab",
     "lily",
     "frog"
    ],
    "per": 3,
-   "hp": [
-    6000,
-    12500
-   ],
    "tint": "#4fb8ff",
    "boss": {
     "name": "월영 잉어",
-    "hp": 420000,
+    "hp": 200000,
     "halfWidth": 60,
     "halfHeight": 50,
     "speed": 8,
@@ -57,28 +53,25 @@
     ],
     "enterY": 72,
     "dot": 1.43
-   }
+   },
+   "rate": 2.1
   },
   {
    "id": "moon",
    "name": "달의 뒷면",
    "first": 19,
    "waves": 7,
-   "balls": 1,
+   "balls": 2,
    "monsters": [
     "rock",
     "moth",
     "mask"
    ],
    "per": 3,
-   "hp": [
-    13000,
-    25000
-   ],
    "tint": "#c08bff",
    "boss": {
     "name": "그믐",
-    "hp": 900000,
+    "hp": 280000,
     "halfWidth": 62,
     "halfHeight": 60,
     "speed": 7,
@@ -101,11 +94,11 @@
     ],
     "enterY": 78,
     "dot": 0.88
-   }
+   },
+   "rate": 3
   }
  ],
  "reward": {
-  "gems": 12,
-  "friend": 1
+  "friend": 0
  }
 }

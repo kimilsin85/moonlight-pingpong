@@ -84,7 +84,7 @@ async function boot(hot) {
     blink(e) { for (const x of [e.x, e.to]) { fx.ring(x, e.y, '#a06aff', 44); fx.smoke(x, e.y, 4, '#6a4ab0', 1.2); } fx.spark(e.to, e.y, '#ffd25a', 14); sfx.blink(); },
     part(e) { fx.ring(e.x, e.y, '#8ae8ff', 50); fx.burst(e.x, e.y, ['#8ae8ff', '#fff'], 10, 1.1); sfx.splash(); },
     clear() { overAt = 3.4; },
-    chapter(e) { save.run = { chapter: e.n, state: game.save() }; writeSave(save); fx.text(view.W / 2, view.H * .4, `${e.n + 1}장 ${cfg.chapters.list[e.n].name}`, 38, theme.gold, 2.6); sfx.wave(); },
+    chapter(e) { save.run = { chapter: e.n, score: game.score, continues: game.continues }; writeSave(save); fx.text(view.W / 2, view.H * .4, `${e.n + 1}장 ${cfg.chapters.list[e.n].name}`, 38, theme.gold, 2.6); fx.text(view.W / 2, view.H * .4 + 40, '능력을 처음부터 다시 키웁니다', 18, '#fff4e0', 2.6); sfx.wave(); },
     charge(e) {
       fx.spark(game.x, game.y - 40, theme.moon, 10); sfx.charge2(e.n);
       if (e.full) { fx.text(game.x, game.y - 62, '가득 찼다!', 20, theme.moon, 1); fx.ring(game.x, game.y, theme.moon, 90); sfx.ready(); }
@@ -274,11 +274,13 @@ async function boot(hot) {
     tell('gap', G.lines, G.end, () => { scene = null; notice.length = 0; fx.clear(); acc = overAt = slow = 0; game.nextChapter(); resume(); });
     scene.n = n;
   }
-  // 마지막으로 도착한 장의 처음부터 다시 한다. 능력은 그때 그대로다.
+  // 마지막으로 도착한 장의 처음부터 다시 한다. 능력은 처음부터 새로 키운다.
   function carryOn() {
     unlock(); scene = null; notice.length = 0; noticeT = 0; fx.clear(); acc = overAt = slow = 0;
-    game.load(save.run.state); game.continues = Math.max(1, game.continues); game.setManual(save.manual);
-    if (game.phase === 'dice') { game.dice = makeDice(); on.dice(); } else show('play');
+    const r = save.run, old = r.state || r; // 예전 저장은 state 안에 점수가 있다.
+    game.reset(Date.now()); game.setManual(save.manual);
+    Object.assign(game, { wave: cfg.chapters.list[r.chapter].first - 1, phase: 'clear', score: old.score || 0, continues: Math.max(1, old.continues || 0) - cfg.chapters.reward.friend });
+    game.nextChapter(); show('play');
   }
   const pause = () => { if (mode === 'play' && game.phase === 'play') show('pause'); };
   const flush = () => { const ev = game.takeEvents(); for (const e of ev) on[e.type]?.(e); if (ev.some(e => /break|wave|hurt|pick/.test(e.type))) hud(); };
