@@ -1,128 +1,261 @@
 {
-  "stone": [
-    "#1b2733",
-    "#26364a",
-    "#33475c",
-    "#435b70",
-    "#58748a"
+ "stone": [
+  "#1b2733",
+  "#26364a",
+  "#33475c",
+  "#435b70",
+  "#58748a"
+ ],
+ "moss": [
+  "#1f4a45",
+  "#2f6d5f",
+  "#4c9a7c"
+ ],
+ "rug": [
+  "#3a1730",
+  "#56213f",
+  "#7a3050"
+ ],
+ "bronze": [
+  "#3b1d18",
+  "#6e3a22",
+  "#a8652f",
+  "#dc9a48",
+  "#ffdc92"
+ ],
+ "abyss": [
+  "#0b0914",
+  "#130f22",
+  "#1d1732"
+ ],
+ "glow": "#ff8a5c",
+ "danger": "#ff5a4a",
+ "ball": "#f4fbff",
+ "trail": "#e6dcff",
+ "moon": "#7be6d2",
+ "ink": "#fff4e0",
+ "outline": "#0c0812",
+ "bits": {
+  "mushroom": [
+   "#58d1c4",
+   "#f0dfc2",
+   "#23807f"
   ],
-  "moss": [
-    "#1f4a45",
-    "#2f6d5f",
-    "#4c9a7c"
+  "slime": [
+   "#9be35a",
+   "#4fa83c",
+   "#e8ffb0"
   ],
-  "rug": [
-    "#3a1730",
-    "#56213f",
-    "#7a3050"
+  "lantern": [
+   "#ffd25a",
+   "#dc9a48",
+   "#fff3b8"
   ],
-  "bronze": [
-    "#3b1d18",
-    "#6e3a22",
-    "#a8652f",
-    "#dc9a48",
-    "#ffdc92"
+  "skull": [
+   "#f0e4cc",
+   "#b9a68c",
+   "#ff5a4a"
   ],
-  "abyss": [
-    "#0b0914",
-    "#130f22",
-    "#1d1732"
+  "eye": [
+   "#ef6a86",
+   "#a02a55",
+   "#fff0f0"
   ],
-  "glow": "#ff8a5c",
-  "danger": "#ff5a4a",
-  "ball": "#f4fbff",
-  "trail": "#e6dcff",
-  "moon": "#7be6d2",
-  "ink": "#fff4e0",
-  "outline": "#0c0812",
-  "monsters": [
-    "mushroom",
-    "slime",
-    "lantern",
-    "skull",
-    "eye",
-    "knight"
+  "knight": [
+   "#a58be8",
+   "#5b4a9c",
+   "#7ef0ff"
   ],
-  "bits": {
-    "mushroom": [
-      "#58d1c4",
-      "#f0dfc2",
-      "#23807f"
-    ],
-    "slime": [
-      "#9be35a",
-      "#4fa83c",
-      "#e8ffb0"
-    ],
-    "lantern": [
-      "#ffd25a",
-      "#dc9a48",
-      "#fff3b8"
-    ],
-    "skull": [
-      "#f0e4cc",
-      "#b9a68c",
-      "#ff5a4a"
-    ],
-    "eye": [
-      "#ef6a86",
-      "#a02a55",
-      "#fff0f0"
-    ],
-    "knight": [
-      "#a58be8",
-      "#5b4a9c",
-      "#7ef0ff"
-    ],
-    "bat": [
-      "#c9a0ff",
-      "#5a3390",
-      "#ff8ac0"
-    ],
-    "hard": [
-      "#b9c5cf",
-      "#7d8a98",
-      "#4c9a7c"
-    ],
-    "bomb": [
-      "#4a4160",
-      "#ffb52e",
-      "#ff5a4a"
-    ],
-    "dice": [
-      "#a06ae0",
-      "#dcc0ff",
-      "#fff"
-    ],
-    "heal": [
-      "#3fc48a",
-      "#b8ffd8",
-      "#ff5a7a"
-    ],
-    "shield": [
-      "#dc9a48",
-      "#3f74ad",
-      "#b6a3f2"
-    ],
-    "gold": [
-      "#ffd23e",
-      "#fff8c0",
-      "#dc8a1c"
-    ]
+  "bat": [
+   "#c9a0ff",
+   "#5a3390",
+   "#ff8ac0"
+  ],
+  "hard": [
+   "#b9c5cf",
+   "#7d8a98",
+   "#4c9a7c"
+  ],
+  "bomb": [
+   "#4a4160",
+   "#ffb52e",
+   "#ff5a4a"
+  ],
+  "dice": [
+   "#a06ae0",
+   "#dcc0ff",
+   "#fff"
+  ],
+  "heal": [
+   "#3fc48a",
+   "#b8ffd8",
+   "#ff5a7a"
+  ],
+  "shield": [
+   "#dc9a48",
+   "#3f74ad",
+   "#b6a3f2"
+  ],
+  "gold": [
+   "#ffd23e",
+   "#fff8c0",
+   "#dc8a1c"
+  ],
+  "crab": [
+   "#ff8a6a",
+   "#c23a4a",
+   "#ffd0b0"
+  ],
+  "lily": [
+   "#7be68a",
+   "#ff9ad0",
+   "#2f7a5a"
+  ],
+  "frog": [
+   "#5ac8e8",
+   "#2a6aa8",
+   "#e8ffd0"
+  ],
+  "rock": [
+   "#d8d4e8",
+   "#8a84a8",
+   "#a8fff0"
+  ],
+  "moth": [
+   "#c9a0ff",
+   "#f0e0ff",
+   "#6a3aa0"
+  ],
+  "mask": [
+   "#f4ecff",
+   "#ff6fae",
+   "#4a3a6a"
+  ],
+  "jelly": [
+   "#8ae8ff",
+   "#d0faff",
+   "#ff9ad0"
+  ],
+  "fox": [
+   "#6a4ab0",
+   "#c9a0ff",
+   "#ffd25a"
+  ]
+ },
+ "gem": "#d98cff",
+ "gold": "#ffd25a",
+ "poison": "#9be35a",
+ "bolt": "#fff07a",
+ "fire": "#ff9a4a",
+ "smash": "#ff6fae",
+ "weak": "#ff5a4a",
+ "missile": "#ff9a3c",
+ "star": "#ffe25a",
+ "blade": "#a8f0ff",
+ "orbit": "#ffcf70",
+ "crit": "#ff7a3a",
+ "frost": "#9ae4ff",
+ "mend": "#7bf0a8",
+ "quake": "#ffb052",
+ "chapters": {
+  "lake": {
+   "stone": [
+    "#0d2438",
+    "#143a54",
+    "#1c5270",
+    "#2a6f8c",
+    "#4a9ab0"
+   ],
+   "moss": [
+    "#1a5a4a",
+    "#2f8a5f",
+    "#6cc27c"
+   ],
+   "rug": [
+    "#123a5e",
+    "#1a5480",
+    "#3a86b0"
+   ],
+   "bronze": [
+    "#14303a",
+    "#23566a",
+    "#3a8a98",
+    "#6cc4c8",
+    "#d0fff4"
+   ],
+   "abyss": [
+    "#050c18",
+    "#081a2c",
+    "#0d2a40"
+   ]
   },
-  "gem": "#d98cff",
-  "gold": "#ffd25a",
-  "poison": "#9be35a",
-  "bolt": "#fff07a",
-  "fire": "#ff9a4a",
-  "smash": "#ff6fae",
-  "weak": "#ff5a4a",
-  "missile": "#ff9a3c",
-  "star": "#ffe25a",
-  "blade": "#a8f0ff",
-  "orbit": "#ffcf70",
-  "crit": "#ff7a3a",
-  "frost": "#9ae4ff",
-  "mend": "#7bf0a8",
-  "quake": "#ffb052"
+  "moon": {
+   "stone": [
+    "#2a2644",
+    "#433e66",
+    "#5d5788",
+    "#7b74a8",
+    "#a49dcc"
+   ],
+   "moss": [
+    "#4a2a7a",
+    "#7a4ab8",
+    "#b890f0"
+   ],
+   "rug": [
+    "#241a48",
+    "#352660",
+    "#5a4290"
+   ],
+   "bronze": [
+    "#2c2150",
+    "#514080",
+    "#8470b8",
+    "#b8a4e8",
+    "#f4ecff"
+   ],
+   "abyss": [
+    "#04030c",
+    "#090616",
+    "#120c26"
+   ]
+  }
+ },
+ "pictures": [
+  "hero",
+  "cannon",
+  "crab",
+  "lily",
+  "frog",
+  "jelly",
+  "rock",
+  "moth",
+  "mask",
+  "fox",
+  "carp",
+  "carp-mad",
+  "eclipse",
+  "eclipse-mad",
+  "hamster",
+  "quokka",
+  "squirrel",
+  "glide",
+  "elder",
+  "mushroom",
+  "slime",
+  "lantern",
+  "skull",
+  "eye",
+  "knight",
+  "hard",
+  "bomb",
+  "heal",
+  "shield",
+  "gold",
+  "dice",
+  "bat0",
+  "bat1",
+  "gate",
+  "gate-mad"
+ ]
 }

@@ -9,7 +9,7 @@ import { analyze, keepBest, nextEvolution } from '../js/core/stats.js';
 import { spawnBoss, bossOf, weakSpot } from '../js/core/boss.js';
 import { judge, makeDice, rollDice, takeDice, rollAgain, canAgain, tripleOdds } from '../js/core/dice.js';
 const j = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
-const cfg = Object.fromEntries(['balance', 'waves', 'abilities', 'synergies', 'evolutions', 'dice', 'boss', 'story', 'weapons', 'traits', 'moon'].map(f => [f, j(f)])), c = Object.assign(cfg.balance, { continues: 0 }), DT = 1 / 60;
+const cfg = Object.fromEntries(['balance', 'waves', 'abilities', 'synergies', 'evolutions', 'dice', 'boss', 'story', 'weapons', 'traits', 'moon', 'chapters'].map(f => [f, j(f)])), c = Object.assign(cfg.balance, { continues: 0 }), DT = 1 / 60;
 // 카드와 보너스 판을 자동으로 넘기며 한 걸음 진행
 const go = (g, dt = DT) => { if (g.phase === 'card') g.pick(g.rng.int(0, g.cards.list.length - 1)); if (g.phase === 'dice') { rollDice(g); takeDice(g); } g.step(dt); };
 
@@ -136,7 +136,7 @@ test('보스: 등장, 약점, 되받아친 탄, 승리와 패배', () => {
   g.shots = [{ id: 1, x: g.x, y: g.y - 30, vx: 0, vy: 1 }]; g.swing = .24; const h2 = m.hp; for (let i = 0; i < 90; i++) { g.safe = 9; g.step(DT); } assert.ok(m.hp <= h2 - m.max * cfg.boss.reflectRate);
   g = mk(); m = bossOf(g); m.y = 60; m.roof = true; g.cool = 99; g.balls = [{ x: 100, y: 12, vx: 1, vy: 0, s: 'fly', t: 0 }]; for (let i = 0; i < 40; i++) { g.step(DT); assert.ok(g.balls[0].x < m.x - m.hw + 2, '막힌 틈으로 들어감'); }
   g = mk(); m = bossOf(g); g.safe = 0; g.swing = 0; g.hp = 3; g.shots = [{ id: 1, x: g.x, y: g.y - 20, vx: 0, vy: 1 }]; g.step(DT); assert.equal(g.hp, 2);
-  g.continues = 2; const sc = g.score; g.hurt(m, 1e9, 'ball'); assert.equal(g.phase, 'finale'); assert.ok(!g.won); const tt = g.time; g.step(DT); assert.equal(g.time, tt); g.lastShot(); assert.ok(g.won && g.phase === 'over'); assert.equal(g.score - sc, cfg.boss.score + 2 * cfg.story.friendScore);
+  g.continues = 2; const sc = g.score; g.hurt(m, 1e9, 'ball'); assert.equal(g.phase, 'finale'); assert.ok(!g.won); const tt = g.time; g.step(DT); assert.equal(g.time, tt); g.lastShot(); assert.ok(!g.won && g.phase === 'clear'); assert.equal(g.score - sc, cfg.boss.score);
   g = mk(); bossOf(g).y = 420; g.step(DT); assert.ok(!g.won && g.phase === 'over');
   g = mk(); g.uniq = ['phoenix']; bossOf(g).y = 420; g.step(DT); assert.equal(g.phase, 'play'); assert.equal(bossOf(g).y, cfg.boss.enterY);
 });
@@ -237,4 +237,30 @@ test('보너스 보상: 고를 것이 적으면 보급을 채우고, 4종 이상
   const mk = owned => { const g = new Game(cfg, 4); g.owned = owned; g.rerolls = 1; g.todo = ['up']; g.openNext(); return g; };
   let g = mk({ orbit: 1 }); assert.deepEqual(g.cards.list.map(v => v.id), ['orbit', 'ball', 'heal']); assert.equal(g.reroll(), false); assert.equal(g.rerolls, 1);
   g = mk({ orbit: 1, blast: 1, split: 2, bolt: 1 }); const was = g.cards.list.map(v => v.id).sort().join(); assert.ok(g.reroll()); assert.equal(g.rerolls, 0); assert.ok(g.cards.list.every(v => v.lv > 0)); assert.notEqual(g.cards.list.map(v => v.id).sort().join(), was);
+});
+
+test('장: 보스를 이기면 능력을 지닌 채 다음 장으로, 마지막 보스를 이기면 승리', () => {
+  const g = new Game({ ...cfg, balance: { ...c, continues: 3 } }, 3); g.owned = { orbit: 2 }; g.hp = 1; g.continues = 1;
+  const L = cfg.chapters.list, win = () => { g.shots = []; spawnBoss(g); bossOf(g).y = 60; g.hurt(bossOf(g), 1e9, 'ball'); assert.equal(g.phase, 'finale'); g.lastShot(); };
+  for (let i = 0; i < L.length; i++) {
+    g.wave = L[i].first + L[i].waves; assert.equal(g.chapter, i); assert.equal(g.place, `${i + 1}-보스`); assert.equal(g.boss.wave, g.wave); win();
+    if (i === L.length - 1) break;
+    assert.equal(g.phase, 'clear'); const s = new Game(cfg, 1); s.load(g.save()); assert.equal(s.phase, 'clear');
+    assert.ok(g.nextChapter()); assert.deepEqual([g.hp, g.owned.orbit, g.place, g.phase], [c.playerHp, 2, `${i + 2}-1`, 'dice']); rollDice(g); takeDice(g); while (g.phase === 'card') g.pick(0);
+    g.gems = []; g.step(DT); assert.equal(g.wave, L[i + 1].first);
+  }
+  assert.ok(g.won && g.phase === 'over'); assert.equal(g.continues, 3);
+  for (let i = 1; i < L.length; i++) assert.ok(g.hpAt(L[i].first) >= g.hpAt(L[i].first - 2) * .7); // 새 장의 첫 웨이브는 숨을 고를 만큼만 쉽다.
+});
+test('해파리는 둘로 나뉘고, 여우는 한 번 자리를 옮긴다', () => {
+  const g = new Game(cfg, 3); g.balls = []; g.mobs = [{ id: 1, trait: 'jelly', x: 100, y: 200, hp: 40, max: 40, w: 11, psn: 0 }]; g.hurt(g.mobs[0], 99, 'ball');
+  const mini = g.mobs.filter(m => m.mini); assert.equal(mini.length, 2); assert.equal(mini[0].hp, 10); g.safe = 0; const hp = g.hp; for (const m of mini) m.y = 446; for (let i = 0; i < 240; i++) { g.untilRow = 1e6; g.cool = 9; g.time = 1; g.step(DT); } assert.equal(g.hp, hp); assert.ok(!g.mobs.some(m => m.mini));
+  const f = { id: 2, trait: 'fox', x: 26, y: 100, hp: 40, max: 40, w: 19, psn: 0 }; g.mobs = [f]; g.hurt(f, 5, 'ball'); assert.ok(Math.abs(f.x - 26) > 60); const x = f.x; g.hurt(f, 5, 'ball'); assert.equal(f.x, x);
+});
+test('새 보스: 잉어는 숨은 동안 맞지 않고 물줄기는 한 길을 비운다, 그믐은 약점이 처음부터 드러난다', () => {
+  const mk = w => { const g = new Game(cfg, 5); g.wave = w; g.time = (w - 1) * 20; g.balls = []; g.safe = 1e6; spawnBoss(g); return g; };
+  let g = mk(18), m = bossOf(g), hid = 0, rain = 0;
+  for (let i = 0; i < 60 * 25; i++) { const n = g.shots.length; g.safe = 9; g.x = g.tx = 26; g.step(DT); if (g.shots.length > n) { rain++; const xs = new Set(g.shots.filter(s => s.y < m.y + 30).map(s => Math.floor(s.x / 72.8))); assert.ok(xs.size < 5); } if (m.hide > 0) { hid++; const h = m.hp; g.hurt(m, 100, 'ball'); assert.equal(m.hp, h); } assert.ok(m.x > 60 && m.x < 304); }
+  assert.ok(hid > 60 && rain > 3); assert.ok(g.mobs.some(v => v.trait === 'jelly'));
+  g = mk(26); m = bossOf(g); let dark = 0; for (let i = 0; i < 60 * 14; i++) { g.safe = 9; g.step(DT); if (m.dark > 0) dark++; } assert.ok(m.weak >= 0 && dark > 60);
 });

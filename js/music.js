@@ -8,10 +8,16 @@ const DARK = [[38, [62, 65, 69]], [34, [62, 65, 70]], [43, [62, 67, 70]], [45, [
 const SONG = [76, 0, 0, 72, 74, 0, 69, 0, 72, 0, 0, 69, 67, 0, 65, 0, 67, 0, 72, 0, 76, 0, 74, 72, 74, 0, 0, 0, 71, 0, 0, 0, 77, 0, 0, 74, 76, 0, 74, 0, 72, 0, 69, 0, 76, 0, 0, 0, 71, 0, 68, 0, 71, 0, 74, 0, 69, 0, 0, 0, 0, 0, 0, 0];
 const HOME = [76, 0, 0, 72, 74, 0, 67, 0, 71, 0, 0, 67, 74, 0, 71, 0, 72, 0, 76, 0, 79, 0, 76, 72, 77, 0, 0, 0, 76, 0, 72, 0, 79, 0, 0, 76, 77, 0, 74, 0, 72, 0, 69, 0, 77, 0, 0, 0, 74, 0, 71, 0, 74, 0, 79, 0, 76, 0, 0, 0, 72, 0, 0, 0];
 const FIGHT = [74, 0, 77, 0, 76, 74, 0, 73, 74, 0, 70, 0, 0, 70, 72, 74, 70, 0, 74, 0, 72, 70, 0, 67, 69, 0, 73, 0, 76, 0, 0, 0];
+const up = (list, k) => list.map(v => (Array.isArray(v) ? [v[0] + k, v[1].map(n => n + k)] : v && v + k));
 const SCENES = {
   title: { beat: 72, chords: MINOR, tune: SONG, box: 1, pad: .6 },
   battle: { beat: 104, chords: MINOR, tune: SONG, box: .7, pad: .7, drive: 1 },
   boss: { beat: 138, chords: DARK, tune: FIGHT, lead: 1, pad: .8, drive: 1, fierce: 1 },
+  // 2장은 잔물결 같은 분산 화음, 3장은 낮고 빠르게. 가락은 1장과 같다.
+  battle2: { beat: 96, chords: up(MINOR, 3), tune: up(SONG, 3), box: .9, pad: .9, arp: 1, drive: 1 },
+  battle3: { beat: 114, chords: up(MINOR, -2), tune: up(SONG, -2), box: .6, lead: .5, pad: .9, drive: 1 },
+  boss2: { beat: 128, chords: up(DARK, 3), tune: up(FIGHT, 3), lead: 1, pad: .8, arp: 1, drive: 1, fierce: 1 },
+  boss3: { beat: 152, chords: up(DARK, -2), tune: up(FIGHT, -2), lead: 1.1, pad: 1, drive: 1, fierce: 1 },
   finale: { beat: 60, chords: [MAJOR[3], MAJOR[6]], tune: [], box: .8, pad: 1, arp: 1 },
   ending: { beat: 80, chords: MAJOR, tune: HOME, box: 1, lead: .6, pad: 1, arp: 1 },
 };

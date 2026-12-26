@@ -28,7 +28,7 @@ function hitMob(b, mobs, c, onHit) {
   const r = b.r || c.ballRadius;
   let best = null, bd = r * r, px, py;
   for (const m of mobs) {
-    if (m.hp <= 0 || !near(b, m, c)) continue;
+    if (m.hp <= 0 || m.hide > 0 || !near(b, m, c)) continue;
     const w = m.hw || c.monsterHalf, h = m.hh || c.monsterHalf;
     const qx = Math.max(m.x - w, Math.min(b.x, m.x + w)), qy = Math.max(m.roof ? -99 : m.y - h, Math.min(b.y, m.y + h));
     const q = (b.x - qx) ** 2 + (b.y - qy) ** 2;

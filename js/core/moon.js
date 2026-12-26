@@ -42,7 +42,7 @@ export function stepLaser(g, dt) {
     L.next += S.tick;
     const path = laserPath(g), hurt = g.hpAt(g.wave) * L.n * (L.full ? S.fullRate : S.rate) * S.tick / L.life;
     for (const m of [...g.mobs]) {
-      if (m.hp <= 0 || m.y < -20) continue;
+      if (m.hp <= 0 || m.hide || m.y < -20) continue;
       const k = path.findIndex((p, i) => i && gap(m.x, m.y, path[i - 1], p) < L.half + (m.hw || 24) * .8);
       if (k < 1) continue;
       const d = Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]) || 1;
@@ -60,7 +60,7 @@ export function stepLaser(g, dt) {
 // 공에 맞아 쓰러진 몬스터는 당구공처럼 밀려난다. 폭탄 벌레는 부딪힌 자리에서 터진다.
 export function launch(g, m, p) {
   const B = g.d.moon.body;
-  g.bodies.push({ id: m.id, x: m.x, y: m.y, vx: p.x, vy: p.y, t: 0, chain: p.chain, hit: [], max: m.max, w: m.w, trait: m.trait, face: m.face, small: m.small, gold: m.gold });
+  g.bodies.push({ id: m.id, x: m.x, y: m.y, vx: p.x, vy: p.y, t: 0, chain: p.chain, hit: [], max: m.max, w: m.w, trait: m.trait, face: m.face, small: m.small, mini: m.mini, gold: m.gold });
 }
 function land(g, b) {
   b.gone = true;

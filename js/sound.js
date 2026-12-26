@@ -63,6 +63,8 @@ export const sfx = {
   surge() { tone(180, 1500, .16, 'sawtooth', .13); tone(90, 700, .16, 'triangle', .22); },
   laser(full, len) { tone(1900, 240, len, 'sawtooth', .15); tone(full ? 62 : 90, full ? 44 : 60, len + .15, 'square', .3); tone(930, 460, len, 'square', .08); tone(150, 32, .35, 'triangle', .45); if (full) { [0, 4, 7].forEach(k => tone(note(8 + k), note(6 + k), len, 'triangle', .13, .03)); tone(48, 26, len + .4, 'triangle', .45, .05); } },
   knock(n) { const t = performance.now(); if (t - lastCrit < 45) return; lastCrit = t; tone(note(6 + n * 2), note(5 + n * 2) * .7, .1, 'square', .13); tone(190, 70, .1, 'triangle', .3); },
+  splash() { tone(520, 90, .22, 'sine', .22); tone(1500, 500, .12, 'triangle', .07, .02); },
+  blink() { tone(1300, 300, .12, 'sine', .14); tone(300, 1500, .1, 'triangle', .08, .05); },
   hop() { tone(260, 620, .09, 'sine', .14); },
   quake() { tone(110, 34, .3, 'square', .16); },
   gold() { [0, 2, 4, 2, 4, 6].forEach((k, i) => tone(note(8 + k), note(8 + k), .09, 'square', .1, i * .07)); },

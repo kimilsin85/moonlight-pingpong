@@ -13,7 +13,8 @@ export class Renderer {
     this.cv = canvas; this.g = canvas.getContext('2d'); this.c = cfg.balance; this.th = cfg.theme;
     this.W = this.c.cols * this.c.cell; this.H = (this.c.rows + 1) * this.c.cell;
     this.time = 0; this.friends = cfg.story.friends; this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    this.src = { ...Object.fromEntries(this.th.monsters.map(m => [m, art.monsters[m]()])), ...Object.fromEntries(Object.entries(art.traits).map(([k, f]) => [k, f()])), ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(n => [`dice${n}`, art.diceMob(n)])) };
+    this.chapters = cfg.chapters.list;
+    this.src = { ...Object.fromEntries([...this.chapters.flatMap(v => v.monsters), ...Object.keys(art.traits)].map(k => [k, art.monster(k)])), ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(n => [`dice${n}`, art.diceMob(n)])) };
     this.resize();
   }
 
@@ -30,18 +31,18 @@ export class Renderer {
     this.s = this.k * d;
     this.glows = {}; this.shadows = [];
     this.booms = Object.fromEntries(['fire', 'pink', 'moon', 'gold'].map(h => [h, [0, 1, 2, 3, 4, 5].map(i => this.fit(art.boom(i, h)))]));
-    this.carrot = this.fit(art.missile(), 1.7); this.stars = ['gold', 'moon', 'pink'].map(h => this.fit(art.star(h))); this.moonblade = this.fit(art.crescent()); this.bats = [true, false].map(v => this.fit(art.bat(v))); this.batHot = this.fit(art.bat(true).white());
-    this.pals = Object.fromEntries(Object.entries(art.friends).map(([k, f]) => [k, this.fit(f())]));
-    this.lamp = this.fit(art.lamp(), 1.7); this.glide = this.fit(art.glide()); this.elder = this.fit(art.elder()); this.souls = [0, 1, 2].map(i => this.fit(art.soul(i)));
+    this.carrot = this.fit(art.missile(), 1.7); this.stars = ['gold', 'moon', 'pink'].map(h => this.fit(art.star(h))); this.moonblade = this.fit(art.crescent()); this.bats = [true, false].map(v => this.fit(art.bat(v), this.dot('bat0', art.bat(v), 56, 40))); this.batHot = this.fit(art.bat(true).white(), this.dot('bat0', art.bat(true), 56, 40));
+    this.pals = Object.fromEntries(Object.keys(art.friends).map(k => [k, this.fit(art.friend(k), this.dot(k, art.friend(k), 70, 60))]));
+    this.lamp = this.fit(art.lamp(), 1.7); this.glide = this.fit(art.glide(), this.dot('glide', art.glide(), 84, 72)); this.elder = this.fit(art.elder(), this.dot('elder', art.elder(), 70, 86)); this.souls = [0, 1, 2].map(i => this.fit(art.soul(i)));
     this.sky = null; // 이야기 배경은 처음 쓸 때 그린다.
     // 배경은 한 번만 그린다.
     const fx = Math.ceil(this.ox / this.k / DOT) + 1, fy = Math.ceil(this.oy / this.k / DOT) + 1;
-    this.back = this.fit(art.scenery(fx * 2 + this.W / DOT, fy + this.H / DOT + 8, fx, fy, this.W / DOT, this.H / DOT, this.th, this.c.rows));
+    this.backs = []; this.drawBack = i => { const { id } = this.chapters[i]; return this.fit(art.scenery(fx * 2 + this.W / DOT, fy + this.H / DOT + 8, fx, fy, this.W / DOT, this.H / DOT, { ...this.th, ...this.th.chapters[id] }, this.c.rows, id)); };
     this.bx = -fx * DOT; this.by = -fy * DOT;
     this.mon = {}; this.hot = {};
-    for (const m in this.src) { this.mon[m] = this.fit(this.src[m]); this.hot[m] = this.fit(this.src[m].white()); }
+    for (const m in this.src) { const dot = this.dot(m.replace(/^dice\d/, 'dice'), this.src[m], 56, m === 'gold' ? 58 : 50); this.mon[m] = this.fit(this.src[m], dot); this.hot[m] = this.fit(this.src[m].white(), dot); }
     const own = art.pictured('hero'); this.hare = this.fit(art.rabbit(), own ? 1.05 : DOT); this.hareShut = own && this.fit(art.rabbitBlink(), 1.05); this.gun = this.fit(art.barrel(), art.pictured('cannon') ? .86 : DOT); this.pearl = this.fit(art.ball(), 1.8); this.moon = this.fit(art.ball('moon'), 2.1); this.gold = this.fit(art.ball('gold'), 2.6); this.small = this.fit(art.ball('small'), 1.3); this.smash = this.fit(art.ball('smash'), 2.8);
-    this.gate = [false, true].map(v => [art.gate(v), art.gate(v).white()].map(p => this.fit(p))); this.orb = [false, true].map(v => this.fit(art.shot(v))); this.gem = this.fit(art.gem());
+    this.bosses = []; this.orb = [false, true].map(v => this.fit(art.shot(v))); this.gem = this.fit(art.gem());
     this.dice = [1, 2, 3, 4, 5, 6].map(n => [this.fit(art.die(n), 3.2), this.fit(art.die(n, true), 3.2)]);
     this.relic = Object.fromEntries(['sword', 'twin', 'sand', 'spark', 'phoenix', 'judge'].map(k => [k, this.fit(art.icons[k](), 3.6)]));
   }
@@ -53,6 +54,8 @@ export class Renderer {
   }
 
   // 정수배로 키운 뒤 줄여서, 어떤 화면 크기에서도 도트 크기가 고르게 보인다.
+  // 사용자가 준 그림은 도트 수가 제각각이라 정해진 칸에 맞춘다. 칸보다 작은 그림은 도트 한 칸을 1로 둔다.
+  dot(id, px, w, h, most = 1) { return art.pictured(id) ? Math.min(most, w / px.w, h / px.h) : DOT; }
   fit(px, dot = DOT) {
     const big = px.canvas(px.w > 60 ? 4 : 8), o = document.createElement('canvas');
     o.lw = px.w * dot; o.lh = px.h * dot;
@@ -85,8 +88,9 @@ export class Renderer {
     if (m.gold) return 'gold';
     if (m.small) return 'bat';
     if (m.trait) return m.trait === 'dice' ? `dice${m.face || 1}` : m.trait;
-    const t = Math.min(this.th.monsters.length - 1, Math.floor((m.w - 1) / 2));
-    return this.th.monsters[Math.max(0, t - (m.id * 7 % 3 === 0 ? 1 : 0))];
+    if (m.mini) return 'jelly';
+    const v = this.chapters.findLast(c => m.w >= c.first) || this.chapters[0], t = Math.min(v.monsters.length - 1, Math.floor((m.w - v.first) / v.per));
+    return v.monsters[Math.max(0, t - (m.id * 7 % 3 === 0 ? 1 : 0))];
   }
 
   label(s, x, y, size, fill, line = 4) {
@@ -103,7 +107,8 @@ export class Renderer {
     g.fillStyle = th.abyss[0]; g.fillRect(0, 0, this.cv.width, this.cv.height);
     const z = 1 + fx.punch * .035, zx = W * k * (z - 1) / 2, zy = H * k * (z - 1) / 2; // 강한 타격에는 화면이 살짝 다가온다.
     g.setTransform(k * z, 0, 0, k * z, this.ox * this.d + sx * k - zx, this.oy * this.d + sy * k - zy);
-    g.drawImage(this.back, this.bx, this.by, this.back.lw, this.back.lh);
+    const back = (this.backs[game.chapter] ||= this.drawBack(game.chapter));
+    g.drawImage(back, this.bx, this.by, back.lw, back.lh);
 
     g.save(); g.beginPath(); g.rect(0, -2, W, H + 2); g.clip();
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -124,11 +129,16 @@ export class Renderer {
       const f = Math.max(0, (fx.flash.get(m.id) || 0) - .12), kind = this.kind(m), low = line - m.y < 90;
       const bob = fx.calm ? 0 : Math.sin(T * 6 + m.id * 1.7) * .025, x = m.x + (low && !fx.calm ? Math.sin(T * 18 + m.id) * 1.3 : 0), y = m.y;
       g.fillStyle = '#0c081288'; g.beginPath(); g.ellipse(x, y + 21, 23, 6, 0, 0, 7); g.fill();
-      this.put(f > .01 ? this.hot[kind] : this.mon[kind], x, y - 1 - 26 * bob, 1 - bob - f, 1 + bob - f);
+      const z = m.mini ? .56 : 1; this.put(f > .01 ? this.hot[kind] : this.mon[kind], x, y - 1 - 26 * bob, (1 - bob - f) * z, (1 + bob - f) * z);
       if (m.psn) { g.fillStyle = th.poison; g.globalAlpha = .85; for (let i = 0; i < Math.min(5, Math.ceil(m.psn / 2)); i++) { const u = (T * .9 + i * .37 + m.id * .13) % 1; g.fillRect(x - 18 + (i * 17 + m.id * 5) % 36, y + 8 - u * 34, 4, 4); } g.globalAlpha = 1; }
       if (m.trait) this.aura(m, x, y, game);
       if (game.chill < 1) { g.globalAlpha = game.stopT > 0 ? .5 : .24; g.fillStyle = th.frost; g.fillRect(x - 24, y - 24, 48, 48); g.globalAlpha = .9; g.fillStyle = '#fff'; for (let i = 0; i < (game.stopT > 0 ? 5 : 2); i++) g.fillRect(x - 20 + (i * 23 + m.id * 11) % 40, y - 20 + (i * 17 + m.id * 7) % 34, 4, 4); g.globalAlpha = 1; }
-      this.label(m.hp, x, y + 17, 14, m.hp < m.max ? '#ffd25a' : th.ink, 4);
+      this.label(m.hp, x, y + (m.mini ? 12 : 17), m.mini ? 12 : m.hp > 9999 ? 13 : 14, m.hp < m.max ? '#ffd25a' : th.ink, 4);
+    }
+    const dark = game.mobs.find(m => m.dark > 0);
+    if (dark) { // 그믐이 빛을 삼키면 토끼 둘레만 보인다. 공과 탄은 그대로 보인다.
+      const a = Math.min(1, dark.dark * 2.5, (game.boss.darkTime - dark.dark) * 3) * .76, f = g.createRadialGradient(game.x, game.y, 60, game.x, game.y, 260);
+      f.addColorStop(0, '#05030e00'); f.addColorStop(1, '#05030e'); g.globalAlpha = Math.max(0, a); g.fillStyle = f; g.fillRect(0, -2, W, H + 2); g.globalAlpha = 1;
     }
     for (const m of game.mobs) if (m.gold) this.treasure(m, fx, dt);
     for (const e of game.gems) if (e.t < 4 || Math.floor(e.t * 8) % 2) this.put(this.gem, e.x, e.y - 8 + (fx.calm ? 0 : Math.sin(T * 7 + e.id) * 2));
@@ -154,7 +164,7 @@ export class Renderer {
     if (boss) { // 보스 체력
       const w = W - 60, v = Math.max(0, boss.hp / boss.max);
       g.fillStyle = th.outline; g.fillRect(28, 6, w + 4, 18); g.fillStyle = '#3a1626'; g.fillRect(30, 8, w, 14); g.fillStyle = v < .5 ? '#ff5a4a' : '#dc9a48'; g.fillRect(30, 8, w * v, 14); g.fillStyle = '#ffffff40'; g.fillRect(30, 8, w * v, 4); g.fillStyle = th.ink; g.fillRect(29 + w / 2, 6, 2, 18);
-      this.label('철문', W / 2, 15, 15, th.ink, 4);
+      this.label(game.boss.name, W / 2, 15, 15, th.ink, 4);
     }
 
     this.over(fx);
@@ -171,7 +181,7 @@ export class Renderer {
       const kind = this.kind(b), hue = b.chain > 2 ? '#ff6fae' : b.chain > 1 ? '#ffd25a' : '#ffb06a';
       if (dt) for (let i = 0; i < 2; i++) fx.puffAt(b.x - b.vx * (10 + i * 12) + (Math.random() - .5) * 16, b.y - b.vy * (10 + i * 12) + (Math.random() - .5) * 16, hue, 11 - i * 3);
       this.glow(b.x, b.y, 52, hue, .6);
-      g.save(); g.translate(b.x, b.y); g.rotate(fx.calm ? 0 : b.t * 17 * Math.sign(b.vx || 1)); this.put(kind === 'bat' ? (b.t < .06 ? this.batHot : this.bats[0]) : b.t < .06 ? this.hot[kind] : this.mon[kind], 0, 0, .95); g.restore();
+      g.save(); g.translate(b.x, b.y); g.rotate(fx.calm ? 0 : b.t * 17 * Math.sign(b.vx || 1)); this.put(kind === 'bat' ? (b.t < .06 ? this.batHot : this.bats[0]) : b.t < .06 ? this.hot[kind] : this.mon[kind], 0, 0, b.mini ? .55 : .95); g.restore();
     }
   }
   // 토끼 둘레에 모인 달빛 구슬
@@ -257,6 +267,7 @@ export class Renderer {
     const { g, th } = this, T = this.time;
     if (m.trait === 'bomb') { const v = 1 - m.hp / m.max; this.glow(x + 16, y - 21, 16 + 8 * Math.abs(Math.sin(T * (6 + v * 14))), '#ffb52e', .8); }
     if (m.trait === 'heal' && y > 0) { const u = 1 - Math.max(0, m.healT) / game.d.traits.healEvery; g.globalAlpha = .7; g.strokeStyle = th.mend; g.lineWidth = 3; g.beginPath(); g.arc(x, y - 1, 28, -Math.PI / 2, -Math.PI / 2 + u * 2 * Math.PI); g.stroke(); g.globalAlpha = 1; }
+    if (m.trait === 'fox' && !m.blinked) this.glow(x, y, 40, '#a06aff', .5);
     if (m.trait === 'dice') this.glow(x, y, 34, m.face === 1 ? th.mend : m.face === 6 ? th.gold : '#c9a0ff', .35);
   }
   // 황금 몬스터: 반짝이며 달아난다.
@@ -270,14 +281,18 @@ export class Renderer {
   }
 
   boss(m, fx, game) {
-    const { g, th } = this, T = this.time, mad = angry(m), f = fx.flash.get(m.id) > .12, warn = m.shootT < game.d.boss.warn && m.y >= game.d.boss.enterY;
+    const { g, th } = this, T = this.time, mad = angry(m), f = fx.flash.get(m.id) > .12, warn = m.shootT < game.boss.warn && m.y >= game.boss.enterY, [ex, ey] = game.boss.eyes, i = game.chapter;
+    if (m.hide > 0) { // 물속에 숨은 잉어: 물결만 보인다.
+      g.strokeStyle = '#a8f0ff'; for (let k = 0; k < 3; k++) { const u = (T * .9 + k / 3) % 1; g.globalAlpha = (1 - u) * .7; g.lineWidth = 3; g.beginPath(); g.ellipse(m.x, m.y + 10, 20 + u * 70, 8 + u * 26, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; return;
+    }
+    const [body, hot] = ((this.bosses[i] ||= [])[+mad] ||= (px => [px, px.white()].map(p => this.fit(p, art.pictured(['gate', 'carp', 'eclipse'][i]) ? game.boss.dot : DOT)))(art.bossArt(i, mad)));
     const sway = fx.calm ? 0 : Math.sin(T * (mad ? 5 : 2.4)) * (mad ? 2.5 : 1.5), x = m.x + sway + (warn && !fx.calm ? Math.sin(T * 60) * 1.5 : 0);
     g.fillStyle = '#0c0812aa'; g.beginPath(); g.ellipse(x, m.y + m.hh + 2, m.hw + 4, 10, 0, 0, 7); g.fill();
-    this.put(this.gate[+mad][0], x, m.y - 4);
-    if (f) { g.globalAlpha = .22; this.put(this.gate[+mad][1], x, m.y - 4); g.globalAlpha = 1; }
+    this.put(body, x, m.y - 4);
+    if (f) { g.globalAlpha = .22; this.put(hot, x, m.y - 4); g.globalAlpha = 1; }
     if (mad && !fx.calm && Math.random() < .12) fx.smoke(x + (Math.random() - .5) * 130, m.y - 40, 1, '#3a2a3c');
-    if (warn) for (const e of [-32, 32]) this.glow(x + e, m.y - 10, 70, '#ff5a3c', .5);
-    if (warn) for (const e of [-32, 32]) { const z = 1 - m.shootT / game.d.boss.warn; g.globalAlpha = .35 + z * .5; g.fillStyle = '#ff5a3c'; g.beginPath(); g.arc(x + e, m.y - 10, 8 + z * 16, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (warn) for (const e of [-ex, ex]) this.glow(x + e, m.y + ey, 70, '#ff5a3c', .5);
+    if (warn) for (const e of [-ex, ex]) { const z = 1 - m.shootT / game.boss.warn; g.globalAlpha = .35 + z * .5; g.fillStyle = '#ff5a3c'; g.beginPath(); g.arc(x + e, m.y + ey, 8 + z * 16, 0, 7); g.fill(); g.globalAlpha = 1; }
     const w = weakSpot(m);
     if (w) { // 빛나는 약점
       const z = 20 + Math.sin(T * 9) * 3;

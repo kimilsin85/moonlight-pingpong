@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>달빛 핑퐁</title>
-<meta name="claude:search" content="달빛 핑퐁은 세로 화면에서 하는 실시간 벽돌깨기 뱀서류 게임. 토끼 포수를 움직여 튕겨 내려오는 공과 경험치 보석을 받고, 능력 카드를 골라 진화시킨다. 자동 조작과 두 스틱 수동 조작을 고를 수 있고, 주사위 3개를 굴려 같은 눈이면 보상을 받는다. 쓰러지면 햄스터, 쿼카, 날다람쥐 친구가 등불을 건네 일으켜 주고, 보스 철문을 이기면 달이 다시 뜨는 엔딩이 나온다. 다크 판타지 도트 그래픽. brick breaker, survivor-like, roguelike, dice, twin stick, pixel art.">
+<meta name="claude:search" content="달빛 핑퐁은 세로 화면에서 하는 실시간 벽돌깨기 뱀서류 게임. 토끼 포수를 움직여 튕겨 내려오는 공과 경험치 보석을 받고, 능력 카드를 골라 진화시킨다. 자동 조작과 두 스틱 수동 조작을 고를 수 있고, 주사위 3개를 굴려 같은 눈이면 보상을 받는다. 쓰러지면 햄스터, 쿼카, 날다람쥐 친구가 등불을 건네 일으켜 주고, 달빛 묘지, 거울 호수, 달의 뒷면 세 장을 지나 보스 철문, 월영 잉어, 그믐을 이기면 달이 다시 뜨는 엔딩이 나온다. 다크 판타지 도트 그래픽. brick breaker, survivor-like, roguelike, dice, twin stick, pixel art.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
@@ -85,6 +85,7 @@ footer[hidden]{display:none}
 .build{display:flex;justify-content:center;gap:6px;margin:0 0 14px;min-height:0}
 .build:empty{display:none}
 button{color:var(--ink);background:none;min-height:48px;padding:0 8px;font-size:15px;cursor:pointer}
+button[hidden]{display:none!important}
 button.frame{border-width:12px;border-image-width:18px}
 button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 </style>
@@ -110,11 +111,11 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .cover button:not(.frame){color:#2a0f10;font-size:24px;min-height:64px;width:min(100%,280px);background:linear-gradient(#ffdc92,#dc9a48 45%,#a8652f);border:4px solid #0c0812;box-shadow:inset 0 0 0 3px #ffdc92,inset 0 -8px 0 #6e3a22}
 .cover button:active{transform:translateY(3px)}
 #poster{display:flex;align-items:flex-end;justify-content:center;width:min(100%,430px);margin:auto 0 -14px;position:relative;z-index:1}
-#poster canvas{width:22%;height:auto;margin:0 -1%;image-rendering:pixelated}
+#poster canvas{width:18%;height:auto;margin:0 -1%;image-rendering:pixelated}
 #poster canvas.me{width:33%;z-index:1}
 
 #pal{position:relative;z-index:1;width:190px;margin:auto 0 -14px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 0 26px var(--c))}
-#pal canvas{height:auto;width:130px;image-rendering:pixelated}
+#pal canvas{height:auto;width:112px;image-rendering:pixelated}
 #pal canvas+canvas{width:48px;margin-left:-10px;margin-bottom:20px}
 #dline{color:var(--ink);font-size:18px}
 .row[hidden]{display:none!important}
@@ -129,7 +130,7 @@ dt{color:var(--dim);font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
   <h1>달빛 핑퐁</h1>
   <p id="how"></p>
   <button id="start" type="button">시작</button>
-  <div class="row"><button id="ctrl" class="frame" type="button">조작: 자동</button><button id="tell" class="frame" type="button">이야기</button></div>
+  <div class="row"><button id="carry" class="frame" type="button" hidden>2장부터</button><button id="ctrl" class="frame" type="button">조작: 자동</button><button id="tell" class="frame" type="button">이야기</button></div>
   <p id="best" style="margin:10px auto 0"></p>
   </div>
 </section>
@@ -140,7 +141,7 @@ dt{color:var(--dim);font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
 .bar i{grid-column:2/4;height:9px;background:#3a2c3c;margin-top:2px}
 .bar u{display:block;height:100%;box-shadow:inset 0 -3px 0 #0003,inset 0 3px 0 #fff5}
 .bar small{grid-column:2/4;margin-top:4px;font-size:13px;color:var(--dim)}
-@media(max-height:660px){#result h2{font-size:21px;margin-bottom:4px}#big{font-size:34px;margin-bottom:6px}#result dl,#result .build{margin-bottom:8px}#rcont{display:none}#result #again{min-height:54px;font-size:21px}#result .row{margin-top:6px}}
+@media(max-height:660px){#title .row{gap:5px;flex-wrap:nowrap}#title .row button{padding-left:4px;padding-right:4px;font-size:13px;white-space:nowrap}#result h2{font-size:21px;margin-bottom:4px}#big{font-size:34px;margin-bottom:6px}#result dl,#result .build{margin-bottom:8px}#rcont{display:none}#result #again{min-height:54px;font-size:21px}#result .row{margin-top:6px}}
 #rbars{width:min(100%,320px);margin:0 auto 6px}
 #stats>div.frame{width:min(100%,430px);max-height:100%;display:flex;flex-direction:column;padding:8px 2px 4px}
 #stats .scroll{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:0 8px;flex:1;min-height:0;scrollbar-color:#a8652f #17121d}
@@ -192,7 +193,7 @@ dt{color:var(--dim);font-size:14px}dd{margin:0;font-size:24px;line-height:1.2}
   <div id="rbars"></div>
   <p id="rcont" style="margin:0 auto 10px"></p>
   <button id="again" type="button">한 판 더</button>
-  <div class="row"><button id="rstats" class="frame" type="button">조합 분석</button></div>
+  <div class="row"><button id="carry2" class="frame" type="button" hidden>2장부터</button><button id="rstats" class="frame" type="button">조합 분석</button></div>
   </div>
 </section>
 <style>

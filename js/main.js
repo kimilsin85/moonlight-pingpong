@@ -2,6 +2,7 @@
 import { Game } from './core/game.js';
 import { slots, canReroll } from './core/cards.js';
 import { analyze, keepBest, nextEvolution } from './core/stats.js';
+import { placeOf } from './core/chapters.js';
 import { makeDice, rollDice, takeDice, rollAgain, canAgain } from './core/dice.js';
 import { Renderer, HUE } from './render.js';
 import * as art from './sprites.js';
@@ -16,12 +17,12 @@ const PC = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const STEP = 1 / 60, num = n => n.toLocaleString('ko-KR');
 
 async function boot(hot) {
-  const names = ['balance', 'waves', 'theme', 'abilities', 'synergies', 'evolutions', 'dice', 'boss', 'story', 'weapons', 'traits', 'moon'], cfg = {};
+  const names = ['balance', 'waves', 'theme', 'abilities', 'synergies', 'evolutions', 'dice', 'boss', 'story', 'weapons', 'traits', 'moon', 'chapters'], cfg = {};
   try { (await Promise.all(names.map(json))).forEach((v, i) => { cfg[names[i]] = v; }); }
   catch { $('best').textContent = '게임 데이터를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'; $('start').hidden = true; return; }
   await Promise.race([document.fonts?.load('bold 20px Galmuri11', '콤보0123456789').catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
 
-  await art.loadPictures(['hero', 'cannon']);
+  await art.loadPictures(cfg.theme.pictures);
 
   const { balance, theme } = cfg, save = loadSave();
   const game = new Game(cfg), fx = new Effects(), view = new Renderer($('view'), cfg);
@@ -33,8 +34,8 @@ async function boot(hot) {
   const { story } = cfg, { friends } = story, music = scores.music;
   const hearts = [art.heart(false), art.heart(true)].map(p => p.canvas(3).toDataURL());
   document.documentElement.style.setProperty('--frame', `url(${art.frame().canvas(3).toDataURL()})`);
-  const icon = Object.fromEntries([...Object.entries(art.icons), ['ball', art.icons.balls], ['heal', () => art.heart(true)], ...['moon', 'gold', 'smash'].map(k => [k, () => art.ball(k)]), ['base', () => art.ball()], ...['crescent', 'half', 'full'].map(k => [`moon_${k}`, () => art.lunar(k)]), ['moon_', () => art.lunar()], ['bomb', art.traits.bomb], ['die', () => art.diceMob(6)], ...Object.entries({ ...art.traits, dice: () => art.diceMob(5) }).map(([k, f]) => [`mob_${k}`, f])].map(([k, f]) => [k, f().canvas(3).toDataURL()]));
-  $('poster').replaceChildren(...['hamster', null, 'quokka', 'squirrel'].map(m => { const c = (m ? art.friends[m]() : art.rabbit(true)).canvas(8); if (!m) c.className = 'me'; return c; }));
+  const icon = Object.fromEntries([...Object.entries(art.icons), ['ball', art.icons.balls], ['heal', () => art.heart(true)], ...['moon', 'gold', 'smash'].map(k => [k, () => art.ball(k)]), ['base', () => art.ball()], ...['crescent', 'half', 'full'].map(k => [`moon_${k}`, () => art.lunar(k)]), ['moon_', () => art.lunar()], ['bomb', art.traits.bomb], ['die', () => art.diceMob(6)], ...Object.keys({ ...art.traits, dice: 1 }).map(k => [`mob_${k}`, () => (k === 'dice' ? art.diceMob(5) : art.monster(k))])].map(([k, f]) => [k, f().canvas(3).toDataURL()]));
+  $('poster').replaceChildren(...['hamster', null, 'quokka', 'squirrel'].map(m => { const c = (m ? art.friend(m) : art.rabbit(true)).canvas(8); if (!m) c.className = 'me'; return c; }));
 
   const on = {
     shoot(e) { const o = game.muzzle; fx.kick = 1; fx.spark(o.x + Math.cos(game.aim) * 30, o.y - Math.sin(game.aim) * 30, e.moon ? theme.moon : theme.gold, 9); sfx.shoot(); },
@@ -72,11 +73,18 @@ async function boot(hot) {
     pick(e) { e.card.type === 'evolve' && (fx.text(view.W / 2, view.H * .5, `${e.card.name} 진화!`, 36, theme.gold, 1.8), fx.bump(1), fx.flashAll(.35), fx.burstRays(view.W / 2, view.H * .5, theme.gold), fx.beam(game.x, game.y, theme.gold, 130), fx.ring(game.x, game.y, theme.gold, 200)); },
     dice() { fx.combo.t = 0; fx.texts = []; fx.bits = []; roll = { t: 0, stops: [Infinity, Infinity, Infinity], end: Infinity, tick: 0 }; sfx.level(); show('dice'); },
     smash(e) { fx.ring(e.x, e.y, theme.smash, 70); fx.burst(e.x, e.y, [theme.smash, '#fff'], 12, 1.3); fx.spark(e.x, e.y, theme.smash, 26); fx.zoom(1); fx.text(e.x, e.y - 34, '받아치기!', 22, theme.smash, .7); fx.bump(.5); fx.kick = 1; freeze = .05; sfx.smash(); navigator.vibrate?.(25); },
-    boss() { fx.text(view.W / 2, view.H * .5, `${cfg.boss.name}이 깨어났다!`, 34, theme.danger, 2.6); fx.text(view.W / 2, view.H * .5 + 40, `"${story.bossLines.start}"`, 17, '#fff4e0', 3.6); fx.bump(1); fx.red = .6; for (let i = 0; i < 8; i++) fx.smoke(40 + i * 40, 20, 2, '#5a4a5c', 1.6); sfx.roar(); navigator.vibrate?.([80, 60, 160]); },
+    boss() { fx.text(view.W / 2, view.H * .5, game.boss.rise, 34, theme.danger, 2.6); fx.text(view.W / 2, view.H * .5 + 40, `"${lineOf().start}"`, 17, '#fff4e0', 3.6); fx.bump(1); fx.red = .6; for (let i = 0; i < 8; i++) fx.smoke(40 + i * 40, 20, 2, '#5a4a5c', 1.6); sfx.roar(); navigator.vibrate?.([80, 60, 160]); },
     warn(e) { fx.ring(e.x - 32, e.y - 10, theme.danger, 40); fx.ring(e.x + 32, e.y - 10, theme.danger, 40); },
     volley(e) { fx.spark(e.x, e.y, theme.danger, 26); fx.smoke(e.x, e.y, 5, '#7a3a32'); fx.bump(.4); sfx.shot(); },
-    angry() { fx.text(view.W / 2, view.H * .55, '약점이 드러났다!', 30, theme.moon, 2); fx.text(view.W / 2, view.H * .55 + 38, `"${story.bossLines.half}"`, 17, '#fff4e0', 3.4); fx.bump(1); sfx.roar(); },
-    bossdown(e) { for (let i = 0; i < 7; i++) { const x = e.x + (i % 3 - 1) * 52, y = e.y + (i % 2 ? 24 : -24); fx.burst(x, y, ['#ffdc92', '#dc9a48', '#645a82', '#fff'], 22, 1.8); fx.ring(x, y, i % 2 ? theme.gold : '#fff', 90 + i * 24); fx.boom(x, y, true); fx.smoke(x, y, 4, '#5a4a5c', 2); } fx.flashAll(.4); fx.zoom(1); fx.burstRays(e.x, e.y, theme.gold, 2.2); for (const [x, y] of e.at) fx.burst(x, y, ['#fff', theme.gold], 8); for (const [x, y] of e.at) fx.soul(x, y); fx.visit({ id: 'elder', x: e.x, y: e.y + 20, line: `"${story.bossLines.end}"`, life: 3.4 }); fx.bump(1); slow = 1.2; sfx.roar(); sfx.win(); },
+    angry() { fx.text(view.W / 2, view.H * .55, '약점이 드러났다!', 30, theme.moon, 2); fx.bump(1); sfx.roar(); },
+    half() { fx.text(view.W / 2, view.H * .55 + 38, `"${lineOf().half}"`, 17, '#fff4e0', 3.4); fx.bump(1); sfx.roar(); },
+    bossdown(e) { for (let i = 0; i < 7; i++) { const x = e.x + (i % 3 - 1) * 52, y = e.y + (i % 2 ? 24 : -24); fx.burst(x, y, ['#ffdc92', '#dc9a48', '#645a82', '#fff'], 22, 1.8); fx.ring(x, y, i % 2 ? theme.gold : '#fff', 90 + i * 24); fx.boom(x, y, true); fx.smoke(x, y, 4, '#5a4a5c', 2); } fx.flashAll(.4); fx.zoom(1); fx.burstRays(e.x, e.y, theme.gold, 2.2); for (const [x, y] of e.at) fx.burst(x, y, ['#fff', theme.gold], 8); for (const [x, y] of e.at) fx.soul(x, y); game.chapter ? fx.text(view.W / 2, view.H * .45, `"${lineOf().end}"`, 19, '#fff4e0', 3) : fx.visit({ id: 'elder', x: e.x, y: e.y + 20, line: `"${lineOf().end}"`, life: 3.4 }); fx.bump(1); slow = 1.2; sfx.roar(); sfx.win(); },
+    splash(e) { for (let i = 0; i < 5; i++) fx.ring(e.x + (i - 2) * 26, e.y + 20, i % 2 ? '#a8f0ff' : '#fff', 40 + i * 14); fx.burst(e.x, e.y + 10, ['#a8f0ff', '#4fb8ff', '#fff'], 34, 1.7); fx.bump(.5); sfx.splash(); },
+    dark() { fx.text(view.W / 2, view.H * .6, '그믐이 빛을 삼킨다', 22, '#c9a0ff', 1.6); fx.bump(.6); sfx.roar(); },
+    blink(e) { for (const x of [e.x, e.to]) { fx.ring(x, e.y, '#a06aff', 44); fx.smoke(x, e.y, 4, '#6a4ab0', 1.2); } fx.spark(e.to, e.y, '#ffd25a', 14); sfx.blink(); },
+    part(e) { fx.ring(e.x, e.y, '#8ae8ff', 50); fx.burst(e.x, e.y, ['#8ae8ff', '#fff'], 10, 1.1); sfx.splash(); },
+    clear() { overAt = 3.4; },
+    chapter(e) { save.run = { chapter: e.n, state: game.save() }; writeSave(save); fx.text(view.W / 2, view.H * .4, `${e.n + 1}장 ${cfg.chapters.list[e.n].name}`, 38, theme.gold, 2.6); sfx.wave(); },
     charge(e) {
       fx.spark(game.x, game.y - 40, theme.moon, 10); sfx.charge2(e.n);
       if (e.full) { fx.text(game.x, game.y - 62, '가득 찼다!', 20, theme.moon, 1); fx.ring(game.x, game.y, theme.moon, 90); sfx.ready(); }
@@ -121,7 +129,7 @@ async function boot(hot) {
       e.combo % 10 === 0 ? (sfx.combo(), fx.bump(.7)) : sfx.break();
     },
     catch(e) { fx.spark(e.x, e.y, theme.moon, 13); fx.ring(e.x, e.y, theme.moon); sfx.catch(); },
-    wave(e) { fx.text(view.W / 2, view.H * .55, `웨이브 ${e.wave}, 공 +${balance.ballsPerWave}`, 26, '#ffd25a', 1.5); sfx.wave(); if (e.lunar) { const p = cfg.moon.phases[e.lunar]; notice.unshift({ img: icon[`moon_${e.lunar}`], name: p.name, text: p.text }); } },
+    wave(e) { fx.text(view.W / 2, view.H * .55, `웨이브 ${placeOf(cfg, e.wave)}, 공 +${e.more}`, 26, '#ffd25a', 1.5); sfx.wave(); if (e.lunar) { const p = cfg.moon.phases[e.lunar]; notice.unshift({ img: icon[`moon_${e.lunar}`], name: p.name, text: p.text }); } },
     blocked(e) { for (const [x, y] of e.at) fx.burst(x, y, [theme.danger, '#ffb08a'], 8); },
     hurt(e) { on.blocked(e); fx.red = 1; fx.bump(1); slow = .3; sfx.hurt(); navigator.vibrate?.(60); },
     down() { overAt = .7; },
@@ -130,8 +138,9 @@ async function boot(hot) {
   };
 
   const nameOf = id => [...cfg.abilities, ...cfg.evolutions, ...cfg.dice.triple].find(v => v.id === id)?.name || '';
+  const lineOf = () => story.bosses[game.chapter];
   const used = () => balance.continues - game.continues; // 등불을 건넨 친구 수
-  const palIcon = friends.map(f => art.friends[f.id]().canvas(3).toDataURL());
+  const palIcon = friends.map(f => art.friend(f.id).canvas(3).toDataURL());
   const BASE = { ball: '기본 공', moon: '달빛탄', smash: '받아치기', gold: '황금 공', weak: '약점 공격', bomb: '폭탄 벌레', die: '주사위 몬스터', surge: '달빛 포', body: '당구 처치', lunar: '달의 힘' };
   const label = id => BASE[id] || nameOf(id), pic = id => icon[id === 'ball' ? 'base' : id];
   const tint = id => ({ moon: theme.moon, smash: theme.smash, gold: theme.gold, split: '#ffb06a', blast: theme.fire, comet: theme.fire, poison: theme.poison, storm: '#c9a0ff', bolt: theme.bolt, spark: theme.bolt, pierce: '#c4cdf5', lance: theme.moon, missile: theme.missile, meteor: theme.star, barrage: '#ff8ac8', blade: theme.blade, cyclone: theme.blade, orbit: theme.orbit, judge: '#fff3b8', surge: '#a8fff0', body: '#ffb06a', lunar: '#c9d6f6', bomb: '#ff6a5a', die: '#c9a0ff', frost: theme.frost, armor: theme.frost, heavy: '#c2ccdc', bounce: theme.quake, quake: theme.quake, crit: theme.crit, hunter: theme.crit, homing: '#ff8a7a', guard: theme.moon })[id] || '#dfe6ff';
@@ -158,7 +167,7 @@ async function boot(hot) {
     $('srows').innerHTML = rows.length ? bars(rows.slice(0, 7), true) : '<p>아직 준 피해가 없습니다.</p>';
     $('smvp').textContent = best ? `초당 피해 1위: ${label(best.id)}` : '';
     $('snext').innerHTML = next ? `가까운 진화: <b>${next.name}</b><br>${next.need.map(n => `${nameOf(n.id)} ${n.lv}/3`).join(' + ')}` : '';
-    $('sbest').innerHTML = save.builds.length ? save.builds.map((v, i) => `<li><b>${i + 1}</b><div class="build">${chips(v.build, v.uniq)}</div><span>초당 ${short(v.peak)}<small>${v.won ? '승리' : `웨이브 ${v.wave}`}</small></span></li>`).join('') : '<li>한 판을 마치면 기록됩니다.</li>';
+    $('sbest').innerHTML = save.builds.length ? save.builds.map((v, i) => `<li><b>${i + 1}</b><div class="build">${chips(v.build, v.uniq)}</div><span>초당 ${short(v.peak)}<small>${v.won ? '승리' : `웨이브 ${placeOf(cfg, v.wave)}`}</small></span></li>`).join('') : '<li>한 판을 마치면 기록됩니다.</li>';
     show('stats'); $('stats').querySelector('.scroll').scrollTop = 0;
   }
   // 달빛 포 게이지: 모은 구슬 수와 지금 쏠 수 있는지를 늘 보여 준다.
@@ -175,7 +184,7 @@ async function boot(hot) {
   $('moonbar').lastElementChild.innerHTML = Array.from({ length: cfg.moon.surge.max }, (_, i) => `<i class="${i + 1 === cfg.moon.surge.min ? 'min' : ''}"></i>`).join('');
   function hud() {
     gauge(); $('moonbar').hidden = !!game.dice || !!scene;
-    $('wave').textContent = `웨이브 ${game.wave}`; $('luna').src = icon[`moon_${game.lunar || ''}`]; $('luna').alt = cfg.moon.phases[game.lunar]?.name || '달 없는 밤';
+    $('wave').textContent = `웨이브 ${game.place}`; $('luna').src = icon[`moon_${game.lunar || ''}`]; $('luna').alt = cfg.moon.phases[game.lunar]?.name || '달 없는 밤';
     $('score').textContent = num(game.score);
     $('hp').innerHTML = Array.from({ length: balance.playerHp }, (_, i) => `<img alt="" src="${hearts[+(i < game.hp)]}">`).join('');
     $('pals').innerHTML = friends.map((f, i) => `<img alt="${f.name}" src="${palIcon[i]}" class="${i < used() ? 'off' : ''}">`).join('');
@@ -186,7 +195,7 @@ async function boot(hot) {
     const s = game.dice, done = s?.faces && roll && roll.t >= roll.end;
     $('foot').hidden = !!s || !!scene; $('luck').hidden = !s; $('tale').hidden = !scene || scene.kind === 'finale';
     if (s) {
-      $('loot').textContent = done ? { none: '모두 다른 눈', pair: `${s.n} 두 개`, triple: `${s.n} 세 개!` }[s.kind] : s.faces ? '구르는 중' : s.gold ? '황금 몬스터 보상' : `${game.wave - 1}웨이브 돌파 보상`;
+      $('loot').textContent = done ? { none: '모두 다른 눈', pair: `${s.n} 두 개`, triple: `${s.n} 세 개!` }[s.kind] : s.faces ? '구르는 중' : s.gold ? '황금 몬스터 보상' : `${placeOf(cfg, game.wave - 1)} 돌파 보상`;
       const more = done && canAgain(game);
       $('roll').textContent = done ? '받기' : '굴리기'; $('roll').disabled = !!s.faces && !done;
       $('again3').hidden = !more; $('again3').textContent = `다시 (${game.rerolls})`; $('again3').disabled = more && !s.pick.length;
@@ -198,6 +207,7 @@ async function boot(hot) {
     $('sound').textContent = save.sound ? '소리 켜짐' : '소리 꺼짐';
     $('tune').textContent = save.music ? '음악 켜짐' : '음악 꺼짐';
     $('sound').setAttribute('aria-pressed', save.sound);
+    $('carry').hidden = $('carry2').hidden = !save.run; if (save.run) $('carry').textContent = $('carry2').textContent = `${save.run.chapter + 1}장부터`;
     $('best').textContent = save.bestLive ? `최고 점수 ${num(save.bestLive)}` : '';
   }
   function show(m) {
@@ -223,7 +233,7 @@ async function boot(hot) {
   // 화면에 맞는 음악. 카드, 주사위, 일시정지에서는 멀리서 들리게 한다.
   function tuneFor(m) {
     const boss = game.mobs.some(v => v.boss);
-    if (m !== 'stats') scores.play(m === 'title' || m === 'result' ? (game.won && m === 'result' ? 'ending' : 'title') : m === 'story' ? (scene?.kind === 'ending' ? 'ending' : 'title') : m === 'finale' ? 'finale' : boss ? 'boss' : 'battle');
+    if (m !== 'stats') scores.play(m === 'title' || m === 'result' ? (game.won && m === 'result' ? 'ending' : 'title') : m === 'story' ? (scene?.kind === 'ending' ? 'ending' : 'title') : m === 'finale' ? 'finale' : (boss ? 'boss' : 'battle') + ['', 2, 3][game.chapter]);
     scores.muffle(/card|dice|pause|down|stats/.test(m));
   }
   // 이야기 장면. 화면을 누르면 다음 줄로, 넘기기를 누르면 끝으로 간다.
@@ -258,10 +268,22 @@ async function boot(hot) {
     fx.text(view.W / 2, view.H * .62, '떨어지는 공과 보석을 받으세요', 22, '#ffd25a', 2.6);
     show('play');
   }
+  // 장 사이 이야기를 보여 주고 다음 장으로 넘어간다.
+  function playGap() {
+    const n = game.chapter, G = story.gaps[n];
+    tell('gap', G.lines, G.end, () => { scene = null; notice.length = 0; fx.clear(); acc = overAt = slow = 0; game.nextChapter(); resume(); });
+    scene.n = n;
+  }
+  // 마지막으로 도착한 장의 처음부터 다시 한다. 능력은 그때 그대로다.
+  function carryOn() {
+    unlock(); scene = null; notice.length = 0; noticeT = 0; fx.clear(); acc = overAt = slow = 0;
+    game.load(save.run.state); game.continues = Math.max(1, game.continues); game.setManual(save.manual);
+    if (game.phase === 'dice') { game.dice = makeDice(); on.dice(); } else show('play');
+  }
   const pause = () => { if (mode === 'play' && game.phase === 'play') show('pause'); };
   const flush = () => { const ev = game.takeEvents(); for (const e of ev) on[e.type]?.(e); if (ev.some(e => /break|wave|hurt|pick/.test(e.type))) hud(); };
   function fall() {
-    const f = friends[used()], c = art.friends[f.id]().canvas(8);
+    const f = friends[used()], c = art.friend(f.id).canvas(8);
     $('pal').replaceChildren(c, art.lamp().canvas(6)); $('pal').style.setProperty('--c', f.color);
     $('dtitle').textContent = `${f.name}가 등불을 건넵니다`;
     $('dline').textContent = `"${f.line}"`;
@@ -271,11 +293,12 @@ async function boot(hot) {
   function finish() {
     const record = game.score > save.bestLive;
     if (record) save.bestLive = game.score;
+    if (game.won) save.run = null;
     save.builds = keepBest(save.builds, game); writeSave(save);
     $('rbars').innerHTML = bars(analyze(game).rows.slice(0, 3));
     $('rtitle').textContent = game.won ? '달빛이 돌아왔습니다' : record ? '최고 점수입니다' : '방어선이 뚫렸습니다';
     $('big').textContent = num(game.score);
-    $('rwave').textContent = game.wave; $('rbroken').textContent = game.broken; $('rcombo').textContent = game.bestCombo;
+    $('rwave').textContent = game.place; $('rbroken').textContent = game.broken; $('rcombo').textContent = game.bestCombo;
     const n = used();
     $('rcont').textContent = game.won && !n ? '세 친구가 모두 끝까지 함께했습니다' : n ? `${friends.slice(0, n).map(f => f.name).join(', ')}의 등불을 받았습니다` : '';
     game.won || sfx.over(); show('result');
@@ -387,7 +410,7 @@ async function boot(hot) {
     if (keys.delete(k)) save.manual ? keys.size || game.setStick(0, 0) : game.moveTo(game.x);
   });
 
-  $('start').onclick = start; $('again').onclick = $('restart').onclick = () => { unlock(); begin(); };
+  $('start').onclick = start; $('carry').onclick = $('carry2').onclick = carryOn; $('again').onclick = $('restart').onclick = () => { unlock(); begin(); };
   $('tell').onclick = () => { unlock(); tell('intro', story.intro, story.introEnd, () => show('title')); };
   $('skip').onclick = () => scene?.then?.();
   $('tune').onclick = () => { save.music = music.on = !save.music; writeSave(save); unlock(); hud(); };
@@ -448,7 +471,7 @@ async function boot(hot) {
   }
   function tick(dt) {
     if (mode === 'play') {
-      if (overAt > 0 && (overAt -= dt) <= 0) { if (game.phase === 'down') fall(); else game.won ? playEnding() : finish(); }
+      if (overAt > 0 && (overAt -= dt) <= 0) { if (game.phase === 'down') fall(); else if (game.phase === 'clear') playGap(); else game.won ? playEnding() : finish(); }
       if (keys.size) { const x = keys.has('r') - keys.has('l'), y = keys.has('d') - keys.has('u'); save.manual ? game.setStick(x, y) : x && game.moveTo(game.x + x * 60); }
       if (freeze > 0) { freeze -= dt; dt = 0; } // 받아치는 순간 살짝 멈춘다.
       slow = Math.max(0, slow - dt);
@@ -465,7 +488,7 @@ async function boot(hot) {
       $('xp').firstChild.style.width = `${game.xp / game.needXp * 100}%`; $('xp').lastChild.textContent = `레벨 ${game.level}`;
     } else if (mode === 'dice') tumble(dt); else if (scene) tellOn(dt);
     // 전투가 뜨거울수록 음악에 악기가 더해진다.
-    const hot2 = mode === 'play' ? Math.min(1, game.wave / 11 + fx.combo.n * (fx.combo.t > 0) / 40 + (game.hp === 1 ? .2 : 0)) : music.heat;
+    const hot2 = mode === 'play' ? Math.min(1, (game.wave - cfg.chapters.list[game.chapter].first + 1) / 11 + game.chapter * .15 + fx.combo.n * (fx.combo.t > 0) / 40 + (game.hp === 1 ? .2 : 0)) : music.heat;
     music.heat += (hot2 - music.heat) * Math.min(1, dt * 1.5);
     if (mode !== 'pause' && mode !== 'card' && mode !== 'stats') fx.step(dt);
     view.draw(game, fx, mode === 'pause' || mode === 'card' || mode === 'stats' ? 0 : dt, mode === 'play' && game.phase === 'play', roll, scene);
@@ -473,8 +496,8 @@ async function boot(hot) {
   function frame(t) { if (mode !== 'pause' && t - last < 200) view.pace(t - last); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; requestAnimationFrame(frame); tick(dt); } // 다음 프레임을 먼저 예약해, 화면 오류 하나로 게임이 멈추지 않게 한다.
 
   // 새 버전으로 페이지가 바뀌어도 하던 판을 일시정지 상태로 이어 간다.
-  self.claude?.hot?.snapshot?.(() => ({ v: 3, state: (/play|pause|card|dice|down|finale/.test(mode) || (mode === 'stats' && back === 'pause')) && game.phase !== 'over' ? game.save() : null }));
-  if (hot?.v === 3 && hot.state) { game.load(hot.state); if (game.manual !== save.manual) game.setManual(save.manual); if (game.phase === 'dice') { game.dice = makeDice(); on.dice(); } else game.phase === 'card' ? openCards() : game.phase === 'down' ? fall() : game.phase === 'finale' ? startFinale(game.continues) : show('pause'); } else show('title');
+  self.claude?.hot?.snapshot?.(() => ({ v: 3, state: (/play|pause|card|dice|down|finale/.test(mode) || (mode === 'stats' && back === 'pause') || game.phase === 'clear') && game.phase !== 'over' ? game.save() : null }));
+  if (hot?.v === 3 && hot.state) { game.load(hot.state); if (game.manual !== save.manual) game.setManual(save.manual); if (game.phase === 'dice') { game.dice = makeDice(); on.dice(); } else game.phase === 'card' ? openCards() : game.phase === 'down' ? fall() : game.phase === 'finale' ? startFinale(game.continues) : game.phase === 'clear' ? playGap() : show('pause'); } else show('title');
   requestAnimationFrame(frame);
 }
 const hot = self.claude?.hot;

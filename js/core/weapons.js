@@ -2,7 +2,7 @@
 import { has, synergy } from './cards.js';
 import { lineY } from './physics.js';
 
-const alive = g => g.mobs.filter(m => m.hp > 0 && m.y > -12);
+const alive = g => g.mobs.filter(m => m.hp > 0 && !m.hide && m.y > -12);
 const pickSome = (g, n) => { // 룬에 가까운 순으로 고르되, 같은 적에게 몰리지 않게 섞는다.
   const all = alive(g), big = all.filter(m => !m.small).sort((a, b) => b.y - a.y), list = [...big.slice(0, 12), ...all.filter(m => m.small).slice(0, 8)];
   return list.length ? Array.from({ length: n }, () => list[g.rng.int(0, list.length - 1)]) : [];
@@ -42,7 +42,7 @@ export function stepWeapons(g, dt) {
     p.t += dt;
     if (p.t < 0) continue;
     if (p.kind === 'missile') {
-      const live = g.mobs.find(m => m.id === p.to && m.hp > 0) || pickSome(g, 1)[0];
+      const live = g.mobs.find(m => m.id === p.to && m.hp > 0 && !m.hide) || pickSome(g, 1)[0];
       if (live) { p.to = live.id; const want = Math.atan2(-(live.y - p.y), live.x - p.x), d = Math.atan2(Math.sin(want - p.a), Math.cos(want - p.a)), turn = w.missile.turn * dt * Math.min(1, p.t * 2.6); p.a += Math.max(-turn, Math.min(turn, d)); }
       p.v = Math.min(w.missile.speed, p.v + 620 * dt);
       p.x += Math.cos(p.a) * p.v * dt; p.y -= Math.sin(p.a) * p.v * dt;

@@ -2,12 +2,20 @@
   "stages": [
     { "from": 1, "to": 3, "speed": 15, "gap": 46, "trait": 0.1, "sets": ["pair", "zigzag", "arrow", "wings"] },
     { "from": 4, "to": 6, "speed": 16, "gap": 38, "trait": 0.15, "sets": ["zigzag", "arrow", "stairs", "gate", "wings"] },
-    { "from": 7, "to": 99, "speed": 17, "gap": 30, "trait": 0.2, "sets": ["stairs", "gate", "wall", "fang", "arrow"] }
+    { "from": 7, "to": 10, "speed": 17, "gap": 30, "trait": 0.2, "sets": ["stairs", "gate", "wall", "fang", "arrow"] },
+    { "from": 11, "to": 14, "speed": 16, "gap": 38, "trait": 0.2, "sets": ["ripple", "fish", "zigzag", "gate"] },
+    { "from": 15, "to": 18, "speed": 17, "gap": 32, "trait": 0.24, "sets": ["ripple", "fish", "stairs", "wall"] },
+    { "from": 19, "to": 22, "speed": 16, "gap": 36, "trait": 0.22, "sets": ["ring", "comet", "zigzag", "arrow"] },
+    { "from": 23, "to": 99, "speed": 17, "gap": 32, "trait": 0.26, "sets": ["ring", "comet", "fang", "wall"] }
   ],
   "formations": {
     "pair": [".x...x.", "..x.x.."],
     "zigzag": ["x.x.x.x", ".x.x.x."],
     "arrow": ["...x...", "..x.x..", ".x...x."],
+    "ripple": ["..xxx..", ".x...x.", "x..x..x"],
+    "fish": ["x..xx..", "xxxx.x.", "x..xx.."],
+    "ring": [".xx.xx.", "x..x..x", ".xx.xx."],
+    "comet": ["x......", ".xx....", "..xxxx."],
     "wings": ["xx...xx", ".x...x."],
     "stairs": ["xxx....", "..xxx..", "....xxx"],
     "gate": ["xx.x.xx", "xx...xx"],

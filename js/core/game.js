@@ -5,9 +5,10 @@ import { makeCards, canReroll, applyCard, level, has, synergy } from './cards.js
 import { makeDice } from './dice.js';
 import { record } from './stats.js';
 import { phaseOf, gather, surge, stepLaser, launch, stepBodies, curve } from './moon.js';
-import { giveTraits, stepTraits, turnFace, traitKill } from './traits.js';
+import { giveTraits, stepTraits, turnFace, traitKill, blink } from './traits.js';
 import { stepWeapons, stepSwarm } from './weapons.js';
 import { spawnBoss, stepBoss, stepShots, bossOf, bossBreach, weakSpot } from './boss.js';
+import { chapterAt, bossAt, placeOf, monsterHp } from './chapters.js';
 
 const KEEP = ['phase', 'time', 'wave', 'hp', 'safe', 'score', 'broken', 'caught', 'combo', 'comboT', 'bestCombo', 'nextId', 'mobs', 'queue', 'untilRow', 'x', 'y', 'tx', 'aim', 'manual', 'hand', 'point', 'cool', 'balls',
   'level', 'xp', 'gems', 'owned', 'evolved', 'rerolls', 'cards', 'todo', 'dice', 'uniq', 'magnet', 'reborn', 'poisonT', 'stormT', 'sparkT', 'judgeT', 'shots', 'won', 'continues', 'proj', 'orbs', 'timers', 'spin', 'time2', 'swarmT', 'dealt', 'since', 'power5', 'slowT', 'stopT', 'guard', 'guardT', 'quakeT', 'goldT', 'seen', 'charge', 'bodies', 'laser', 'chargeT'];
@@ -40,6 +41,10 @@ export class Game {
   takeEvents() { const e = this.events; this.events = []; return e; }
   addBalls(n) { for (let i = 0; i < n; i++) this.balls.push({ x: this.x, y: 0, vx: 0, vy: 0, s: 'ready', moon: false, t: 0 }); }
   heal() { this.hp = Math.min(this.c.playerHp, this.hp + 1); }
+  get chapter() { return chapterAt(this.d, this.wave); } // 0부터: 묘지, 호수, 달의 뒷면
+  get last() { return this.chapter === this.d.chapters.list.length - 1; }
+  get boss() { return bossAt(this.d, this.chapter); } // 이번 장 보스의 수치
+  get place() { return placeOf(this.d, this.wave); } // 화면에 보여 줄 "2-3"
   get stage() { return this.w.stages.find(s => this.wave <= s.to) || this.w.stages.at(-1); }
   get muzzle() { return { x: this.x, y: this.y - 4 }; }
   get guardEvery() { return has(this, 'armor') ? this.c.guardEveryArmor : this.c.guardEvery; }
@@ -51,7 +56,7 @@ export class Game {
   get chill() { return this.stopT > 0 ? 0 : this.slowT > 0 ? this.c.frostRate : 1; } // 냉기로 느려진 정도
   value(id) { const lv = level(this, id); return lv ? this.d.abilities.find(a => a.id === id).v[lv - 1] : 0; }
 
-  hpAt(wave) { const c = this.c, n = wave - 1; return c.monsterHp + c.monsterHpGrow * n + c.monsterHpCurve * n * n; }
+  hpAt(wave) { return monsterHp(this.c, this.d, wave); }
 
   // 대형의 다음 한 줄을 y에 놓고, 그다음 줄까지의 거리를 돌려준다.
   nextRow(y) {
@@ -114,10 +119,11 @@ export class Game {
     if (Math.floor(this.time / c.waveTime) > W) {
       if (this.d.dice.afterWaves.includes(this.wave)) this.todo.push('dice');
       this.wave++;
-      this.addBalls(c.ballsPerWave);
-      this.emit('wave', { wave: this.wave, lunar: this.lunar });
+      const more = this.d.chapters.list[this.chapter].balls;
+      this.addBalls(more);
+      this.emit('wave', { wave: this.wave, lunar: this.lunar, more });
       for (const v of this.gems) v.pull = true; // 웨이브가 끝나면 남은 보석이 모두 빨려 온다.
-      if (this.wave === this.d.boss.wave) this.todo.push('boss');
+      if (this.wave === this.boss.wave) this.todo.push('boss');
     }
 
     this.walk(dt);
@@ -195,7 +201,7 @@ export class Game {
   // 유도: 벽에 튕긴 공을 가까운 몬스터 쪽으로 정해진 각도까지 꺾는다.
   nearest(x, y, except) {
     let best = null, bd = 1e9;
-    for (const m of this.mobs) { const d = (m.x - x) ** 2 + (m.y - y) ** 2; if (m !== except && m.hp > 0 && m.y > 0 && d < bd) { bd = d; best = m; } }
+    for (const m of this.mobs) { const d = (m.x - x) ** 2 + (m.y - y) ** 2; if (m !== except && !m.hide && m.hp > 0 && m.y > 0 && d < bd) { bd = d; best = m; } }
     return best;
   }
   homeIn(b) {
@@ -233,7 +239,7 @@ export class Game {
     let rate = b.small ? c.smallRate : b.gold ? c.goldRate : 1;
     if (b.moon && !b.gold) rate = (b.smash ? c.smashRate : c.moonRate) * blade;
     const weak = spot && Math.abs(b.x - spot.x) < 25 + c.ballRadius && Math.abs(b.y - spot.y) < 25 + c.ballRadius;
-    if (weak) rate *= this.d.boss.weakRate;
+    if (weak) rate *= this.boss.weakRate;
     if (this.value('poison')) m.psn = Math.min(c.poisonMax, m.psn + 1);
     if (b.small && !b.burst && synergy(this, 'shard')) { b.burst = true; this.blast(m.x, m.y, m.max, this.value('blast') / 100, m.id); }
     if (this.lunar === 'half' && !b.small && !b.halved) { b.halved = true; this.shards(b.x, b.y, 1, 'lunar'); }
@@ -275,7 +281,7 @@ export class Game {
     if (src === 'blast' && this.chill < 1 && synergy(this, 'shatter')) rate *= 2;
     this.emit('blast', { x, y, big: rate >= 1 });
     const R = this.c.blastRange;
-    for (const m of [...this.mobs]) if (m.id !== except && m.hp > 0 && Math.abs(m.x - x) < R + (m.hw || 24) - 24 && Math.abs(m.y - y) < R + (m.hh || 24) - 24) this.hurt(m, Math.round(max * rate * (m.boss ? this.d.boss.blastRate : 1)), 'blast', null, src);
+    for (const m of [...this.mobs]) if (m.id !== except && m.hp > 0 && Math.abs(m.x - x) < R + (m.hw || 24) - 24 && Math.abs(m.y - y) < R + (m.hh || 24) - 24) this.hurt(m, Math.round(max * rate * (m.boss ? this.boss.blastRate : 1)), 'blast', null, src);
   }
 
   overTime(dt) {
@@ -293,7 +299,7 @@ export class Game {
   }
 
   // 최대 체력 비례 피해. 보스에게는 10%만 들어간다.
-  share(m, rate) { return Math.round(m.max * rate * (m.boss ? this.d.boss.percentRate : 1)); }
+  share(m, rate) { return Math.round(m.max * rate * (m.boss ? this.boss.percentRate : 1)); }
 
   // 초유니크: 태초의 번개, 보름달의 심판
   relics(dt) {
@@ -313,7 +319,7 @@ export class Game {
 
   // by: 숫자 색을 정하는 종류, src: 조합 분석에서 피해를 모을 능력
   hurt(m, amount, by, at, src = { star: 'meteor' }[by] || by) {
-    if (m.hp <= 0 || (m.boss && this.phase === 'finale')) return;
+    if (m.hp <= 0 || m.hide > 0 || (m.boss && this.phase === 'finale')) return;
     if (this.chill < 1 && this.value('frost')) { // 느려진 적은 더 아프다.
       const more = Math.round(amount * this.c.frostHurt), was = typeof src === 'object' ? src : { [src]: amount }, sum = Object.values(was).reduce((a, v) => a + v, 0);
       src = { ...was, frost: sum * more / amount }; amount += more;
@@ -322,7 +328,7 @@ export class Game {
     m.hp -= amount;
     this.emit('hit', { id: m.id, x: m.x, y: m.y, amount, by, combo: this.combo, px: at?.x, py: at?.y });
     if (m.boss && m.hp <= 0) { this.finale(m); return; }
-    if (m.hp <= 0) this.kill(m); else if (m.trait === 'dice' && by !== 'poison') turnFace(this, m);
+    if (m.hp <= 0) this.kill(m); else if (m.trait === 'dice' && by !== 'poison') turnFace(this, m); else if (m.trait === 'fox' && !m.blinked) blink(this, m);
   }
 
   // 보스의 마지막 순간: 전투를 멈추고, 곁에 남은 친구들과 마지막 한 발을 쏜다.
@@ -338,10 +344,12 @@ export class Game {
   kill(m) {
     const c = this.c;
     if (m.boss) { // 승리
-      this.score += this.d.boss.score + this.d.story.friendScore * this.continues; // 곁에 남은 친구 수만큼 더한다.
+      const last = this.last;
+      this.score += this.boss.score + (last ? this.d.story.friendScore * this.continues : 0); // 마지막 보스에서는 곁에 남은 친구 수만큼 더한다.
       this.broken++;
       this.emit('bossdown', { x: m.x, y: m.y, at: this.mobs.filter(v => v !== m).map(v => [v.x, v.y]) });
       this.mobs = []; this.shots = []; this.todo = [];
+      if (!last) { this.phase = 'clear'; this.emit('clear'); return; } // 다음 장으로 가는 이야기를 기다린다.
       this.won = true; this.phase = 'over';
       this.emit('over');
       return;
@@ -353,13 +361,31 @@ export class Game {
     const gain = Math.round(c.scorePerMonster * m.w * (m.gold ? 10 : m.trait ? 2 : 1) * (1 + this.d.moon.body.score * ((m.push?.chain || 1) - 1)) * Math.min(c.comboMax, 1 + c.comboStep * (this.combo - 1)));
     this.score += gain;
     this.gems.push({ id: this.nextId++, x: m.x, y: Math.max(0, m.y), t: 0 });
-    this.emit('break', { id: m.id, x: m.x, y: m.y, w: m.w, gain, combo: this.combo, small: m.small, trait: m.trait, gold: m.gold, face: m.face });
+    this.emit('break', { id: m.id, x: m.x, y: m.y, w: m.w, gain, combo: this.combo, small: m.small, mini: m.mini, trait: m.trait, gold: m.gold, face: m.face });
     if (this.value('frost') && this.rng.next() * 100 < this.value('frost')) { if (!this.slowT) this.emit('frost'); this.slowT = Math.min(c.frostMax, this.slowT + c.frostTime); }
     const comet = has(this, 'comet');
     if (this.value('blast')) this.blast(m.x, m.y, m.max, comet ? 1 : this.value('blast') / 100, m.id);
     if (comet) this.shards(m.x, m.y, 3);
     if (m.push) launch(this, m, m.push);
     traitKill(this, m);
+  }
+
+  // 다음 장: 능력은 그대로, 체력을 모두 채우고 등불을 건넨 친구 하나가 돌아온다. 보상으로 주사위를 굴린다.
+  nextChapter() {
+    if (this.phase !== 'clear') return false;
+    const c = this.c, R = this.d.chapters.reward;
+    this.wave = this.d.chapters.list[this.chapter + 1].first;
+    this.time = (this.wave - 1) * c.waveTime;
+    Object.assign(this, { hp: c.playerHp, continues: Math.min(c.continues, this.continues + R.friend), safe: 2, combo: 0, shots: [], proj: [], bodies: [], laser: null, slowT: 0, stopT: 0, swarmT: 8, queue: [], untilRow: 0, seen: [...this.seen], x: c.cols * c.cell / 2, tx: c.cols * c.cell / 2, y: this.home, point: null });
+    this.balls = this.balls.filter(b => !b.small && !b.temp);
+    for (const b of this.balls) Object.assign(b, { s: 'ready', in: [], t: 0 });
+    for (let i = 0; i < R.gems; i++) this.gems.push({ id: this.nextId++, x: 40 + i * 26 % 290, y: 60, t: 0, pull: true });
+    this.phase = 'play';
+    for (let y = 150; y > -40;) { const gap = this.nextRow(y); y -= gap; if (y <= -40) this.untilRow = -26 - y; }
+    this.todo = ['dice'];
+    this.emit('chapter', { n: this.chapter });
+    this.openNext();
+    return true;
   }
 
   // 경험치 보석: 떨어져 바닥에 잠시 남는다. 토끼가 가까이 가면 끌려온다.
@@ -407,7 +433,7 @@ export class Game {
 
   // 붉은 룬을 넘은 몬스터는 사라지고 체력이 1 준다. 직후 잠깐은 더 줄지 않는다.
   breach() {
-    const c = this.c, boss = bossOf(this), out = this.mobs.filter(m => !m.boss && !m.small && m.y + c.monsterHalf >= lineY(c));
+    const c = this.c, boss = bossOf(this), out = this.mobs.filter(m => !m.boss && !m.small && !m.mini && m.y + c.monsterHalf >= lineY(c));
     if (boss && bossBreach(this, boss)) { this.hp = 1; this.safe = 0; this.lose([boss], true); return; } // 보스가 룬에 닿으면 패배
     if (!out.length) return;
     this.mobs = this.mobs.filter(m => !out.includes(m));
@@ -418,7 +444,7 @@ export class Game {
   // 앞으로 나간 토끼가 몬스터에 닿으면 체력이 1 줄고 뒤로 밀려난다.
   touch() {
     if (this.safe > 0 || this.phase !== 'play') return;
-    const h = this.c.monsterHalf, m = this.mobs.find(v => !v.small && Math.abs(v.x - this.x) < (v.hw || h) + 11 && Math.abs(v.y - this.y) < (v.hh || h) + 13);
+    const h = this.c.monsterHalf, m = this.mobs.find(v => !v.small && !v.hide && Math.abs(v.x - this.x) < (v.hw || h) + 11 && Math.abs(v.y - this.y) < (v.hh || h) + 13);
     if (!m) return;
     this.y = Math.min(this.home, this.y + 70);
     this.lose([{ x: this.x, y: this.y - 40 }]);
@@ -445,7 +471,7 @@ export class Game {
       this.safe = 3;
       this.emit('phoenix', { at: this.mobs.map(m => [m.x, m.y]) });
       this.mobs = this.mobs.filter(m => m.boss);
-      for (const m of this.mobs) m.y = this.d.boss.enterY; // 보스는 위로 밀려난다.
+      for (const m of this.mobs) m.y = this.boss.enterY; // 보스는 위로 밀려난다.
       this.shots = [];
     }
     if (this.hp <= 0) { this.phase = this.continues > 0 ? 'down' : 'over'; this.emit(this.phase); }
@@ -460,7 +486,7 @@ export class Game {
     this.safe = c.reviveSafe;
     this.shots = [];
     this.mobs = this.mobs.filter(m => !near.includes(m));
-    for (const m of this.mobs) if (m.boss) m.y = this.d.boss.enterY;
+    for (const m of this.mobs) if (m.boss) m.y = this.boss.enterY;
     this.phase = 'play';
     this.emit('revive', { at: near.map(m => [m.x, m.y]) });
     return true;

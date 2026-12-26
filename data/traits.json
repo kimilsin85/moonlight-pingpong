@@ -4,8 +4,12 @@
     { "id": "bomb", "from": 4, "name": "폭탄 벌레", "text": "처치하면 주변까지 폭발" },
     { "id": "dice", "from": 5, "one": true, "name": "주사위 몬스터", "text": "처치한 순간의 눈이 효과" },
     { "id": "heal", "from": 6, "one": true, "name": "치유 사제", "text": "주변을 회복, 먼저 처치" },
-    { "id": "shield", "from": 7, "name": "방패병", "text": "아래에서 맞은 공은 피해 절반" }
+    { "id": "shield", "from": 7, "name": "방패병", "text": "아래에서 맞은 공은 피해 절반" },
+    { "id": "jelly", "from": 11, "name": "물방울 해파리", "text": "쓰러지면 작은 해파리 둘로 나뉨" },
+    { "id": "fox", "from": 19, "name": "그림자 여우", "text": "처음 맞으면 빈자리로 순간이동" }
   ],
+  "newRate": 3,
+  "miniHp": 0.25,
   "hardHp": 2,
   "healEvery": 3,
   "healRate": 0.1,

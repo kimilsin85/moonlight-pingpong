@@ -118,6 +118,7 @@ export const monsters = {
 
 // 특성 몬스터와 황금 몬스터: 실루엣만 봐도 구별되게 그린다.
 export const traits = {
+  jelly: () => jelly(), fox: () => fox(),
   hard() { // 바위 골렘
     const p = new Px(26, 26), S = ['#2c333f', '#4d5866', '#7d8a98', '#b9c5cf'];
     p.ell(4, 17, 4, 5, S).ell(22, 17, 4, 5, S).ell(8, 23, 3.6, 2.4, S).ell(18, 23, 3.6, 2.4, S);
@@ -160,12 +161,18 @@ export const traits = {
     return p.outline();
   },
 };
+const PIPS = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
 export function diceMob(n) { // 다리 달린 주사위. 지금 보이는 눈이 곧 효과다.
+  if (pictures.dice) { // 그림의 빈 앞면에 눈을 찍는다.
+    const p = new Px(pictures.dice.w, pictures.dice.h), c = n === 1 ? '#5ae08a' : n === 6 ? '#ffd23e' : '#fff', r = n === 1 ? 6 : 4; p.p = [...pictures.dice.p];
+    for (const [i, j] of PIPS[n]) p.ell(10 + i * 8, 25 + j * 8.5, r + 1, r + 1, '#3a1a5a').ell(10 + i * 8, 25 + j * 8.5, r, r, c);
+    return p;
+  }
   const p = new Px(26, 26), v = ['#3a1a5a', '#6a3aa0', '#a06ae0', '#dcc0ff'], c = n === 1 ? '#5ae08a' : n === 6 ? '#ffd23e' : '#fff';
   for (const x of [7, 18]) p.rect(x, 21, 3, 4, v[1]).rect(x - 1, 24, 4, 1, v[2]);
   p.taper([[5, 5], [2, 3], [2, 0]], 1.6, .7, R.horn).taper([[20, 5], [23, 3], [23, 0]], 1.6, .7, R.horn);
   p.rect(3, 4, 20, 18, v[2]).rect(4, 3, 18, 20, v[2]).rect(4, 3, 18, 2, v[3]).rect(3, 4, 2, 17, v[3]).rect(21, 5, 2, 16, v[1]).rect(4, 21, 18, 2, v[1]);
-  const at = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[n];
+  const at = PIPS[n];
   for (const [i, j] of at) { const x = 7 + i * 5, y = 5 + j * 5, r = n === 1 ? 7 : 4; p.rect(x - (r - 3) / 2, y - (r - 3) / 2, r, r, v[0]).rect(x - (r - 3) / 2, y - (r - 3) / 2, r - 1, r - 1, c); }
   return p.outline();
 }
@@ -184,6 +191,51 @@ export async function loadPictures(names) {
     pictures[id] = p;
   }));
 }
+const mix = (c, to, k) => { const f = v => (v.startsWith('rgb') ? v.match(/\d+/g).map(Number) : [1, 3, 5].map(i => parseInt(v.length === 4 ? v[(i + 1) / 2] .repeat(2) : v.slice(i, i + 2), 16))), a = f(c), b = f(to), l = (a[0] * .3 + a[1] * .59 + a[2] * .11) / 150; return `rgb(${a.map((v, i) => Math.round(Math.min(255, v * (1 - k) + b[i] * l * k))).join()})`; };
+const tinted = (px, color, k = .72) => { const o = new Px(px.w, px.h); o.p = px.p.map(c => c && (c === INK ? c : mix(c, color, k))); return o; };
+// img/<이름>.png를 넣고 theme.json의 pictures에 이름을 적으면 그 그림을 쓴다. 아래 모습은 그림을 읽지 못했을 때의 대역이다.
+const STAND = { crab: ['eye', '#ff8a5a'], lily: ['mushroom', '#ff8ac8'], frog: ['slime', '#5ac8f0'], rock: ['skull', '#c8c4e8'], moth: ['lantern', '#b07aff'], mask: ['knight', '#ffb0dc'] };
+export function monster(id) {
+  if (pictures[id]) return pictures[id];
+  if (STAND[id]) return tinted(monsters[STAND[id][0]](), STAND[id][1]);
+  return (monsters[id] || traits[id])();
+}
+export function jelly() { // 물방울 해파리 (대역)
+  const p = new Px(26, 26), J = ['#1a5a8a', '#3aa0d0', '#8ae8ff', '#e8ffff'];
+  for (const x of [6, 11, 16, 20]) p.taper([[x, 14], [x + 2, 19], [x - 1, 24]], 1.6, .8, J);
+  p.ell(13, 11, 11, 9.5, J, (x, y) => y <= 15).ell(13, 9, 4, 3, '#ff9ad0').rect(8, 12, 2, 3, INK).rect(17, 12, 2, 3, INK).set(8, 12, '#fff').set(17, 12, '#fff');
+  return p.outline();
+}
+export function fox() { // 그림자 여우 (대역)
+  const p = new Px(26, 26), F = ['#1c1238', '#38246a', '#6a4ab0', '#b08af0'];
+  p.taper([[7, 9], [4, 5], [4, 1]], 3.4, .8, F).taper([[19, 9], [22, 5], [22, 1]], 3.4, .8, F).taper([[20, 21], [26, 18], [23, 11]], 3, 1.2, F);
+  p.ell(13, 19, 8, 5.6, F).ell(13, 12.5, 9.4, 7.6, F).ell(13, 16.5, 4, 3, F[3]).rect(12, 15, 3, 2, INK).rect(7, 11, 4, 2, '#ffd25a').rect(16, 11, 4, 2, '#ffd25a').rect(9, 11, 1, 2, INK).rect(17, 11, 1, 2, INK);
+  return p.outline();
+}
+export function carp(mad) { // 보스 월영 잉어 (대역)
+  const p = new Px(78, 52), B = mad ? ['#2a1040', '#5a2a78', '#a04a9a', '#ff9ac0'] : ['#0e2c5a', '#1c5a9a', '#3a9ad0', '#a8f0ff'], y = '#fff3b8';
+  p.taper([[14, 22], [4, 14], [1, 6]], 7, 2, B).taper([[64, 22], [74, 14], [77, 6]], 7, 2, B).taper([[12, 32], [5, 38], [2, 46]], 6, 2, B).taper([[66, 32], [73, 38], [76, 46]], 6, 2, B);
+  p.ell(39, 26, 31, 23, B);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const x = 12 + i * 7 + (r % 2) * 3, Y = 9 + r * 5; if (p.get(x, Y) && p.get(x + 4, Y)) p.rect(x, Y, 5, 1, B[3]).set(x, Y + 1, B[3]).set(x + 4, Y + 1, B[3]); }
+  p.ell(39, 9, 6, 6, y).ell(42, 7, 5.4, 5.4, B[1]);
+  for (const x of [22, 56]) p.ell(x, 23, 7, 6.5, INK).ell(x, 23, 5.6, 5.2, mad ? '#ff4a5a' : '#ffd25a').ell(x, 23, 2.4, 3.6, INK).set(x - 2, 20, '#fff').set(x - 1, 20, '#fff');
+  p.ell(39, 38, 13, 6.5, B[2]).ell(39, 39, 10, 4.2, INK).ell(39, 40, 6, 2, mad ? '#ffb0d8' : '#c8f8ff');
+  p.taper([[24, 37], [14, 40], [12, 49]], 1.6, .8, y).taper([[54, 37], [64, 40], [66, 49]], 1.6, .8, y);
+  if (mad) for (const c of [[[30, 12], [26, 18], [32, 28]], [[50, 14], [46, 22], [52, 30]]]) for (let i = 1; i < c.length; i++) for (let t = 0; t <= 8; t++) p.set(c[i - 1][0] + (c[i][0] - c[i - 1][0]) * t / 8, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * t / 8, '#ffffff');
+  return p.outline();
+}
+export function eclipse(mad) { // 마지막 보스 그믐 (대역)
+  const p = new Px(76, 66), N = ['#05040c', '#120c26', '#241a48', '#4a3a8a'], y = mad ? '#fff3b8' : '#c9b8ff';
+  p.ell(8, 46, 7, 9, N).ell(68, 46, 7, 9, N); for (const x of [3, 7, 11, 65, 69, 73]) p.rect(x, 53, 2, 5, y);
+  p.ell(38, 35, 29, 28, N).ell(38, 35, 29, 28, y, (x, Y) => (x - 38) ** 2 + (Y - 39) ** 2 > 29 ** 2 && Y < 40); // 초승달 왕관
+  let s = 9; for (let i = 0; i < 46; i++) { s = (s * 16807) % 2147483647; const x = 14 + s % 48, Y = 16 + (s >> 8) % 42; if (p.get(x, Y) && p.get(x, Y) !== y) p.set(x, Y, i % 5 ? '#8a7ac8' : '#fff'); }
+  for (const [x, k] of [[25, 1], [51, -1]]) { p.ell(x, 29, 7, 4.5, mad ? '#ff5a8a' : '#ffd25a').ell(x + k, 29, 2, 4, INK); for (let i = 0; i < 14; i++) p.rect(x - 7 + i, 23 + Math.round((k > 0 ? i : 13 - i) * .3), 1, 3, N[0]); }
+  p.ell(38, 46, 18, 9, INK, (x, Y) => Y >= 43); if (mad) p.ell(38, 48, 12, 5, ['#ffd25a', '#fff3b8', '#fff']);
+  for (let i = 0; i < 7; i++) { const x = 22 + i * 5; p.rect(x, 43, 3, 2, '#fff').set(x + 1, 45, '#fff'); }
+  return p.outline(mad ? '#7a4ab8' : '#3a2a6a');
+}
+export const bossArt = (i, mad) => pictures[`${['gate', 'carp', 'eclipse'][i]}${mad ? '-mad' : ''}`] || [gate, carp, eclipse][i](mad);
+
 // 눈 감은 모습: 눈 자리를 털색으로 덮고 감은 선을 긋는다.
 export function rabbitBlink() {
   const q = pictures.hero, p = new Px(q.w, q.h); p.p = q.p.slice();
@@ -209,6 +261,7 @@ export function rabbit(eyesOn = false) {
 // 세 친구
 const G = { gold: ['#6b3a1c', '#a8652f', '#dc9a48', '#ffd08a'], cream: ['#a89078', '#d8c4a8', '#f6e8cf', '#fffaf0'], tan: ['#4a3226', '#7a5540', '#a87d5c', '#d0a884'], ash: ['#3a3846', '#5e5c70', '#8a889e', '#b8b8cc'] };
 const face = (p, a, b, y, w = 3, h = 4) => { for (const x of [a, b]) p.rect(x, y, w, h, INK).rect(x, y, 1, 2, '#fff'); };
+export const friend = id => pictures[id] || friends[id]();
 export const friends = {
   hamster() { // 볼이 빵빵한 햄스터
     const p = new Px(28, 26);
@@ -238,6 +291,7 @@ export const friends = {
   },
 };
 export function glide() { // 비막을 펼친 날다람쥐
+  if (pictures.glide) return pictures.glide;
   const p = new Px(44, 28);
   p.taper([[31, 16], [38, 14], [42, 8]], 3, 2.4, G.ash);
   for (let y = 0; y < 20; y++) { const h = Math.round(17 * Math.sin(Math.PI * (y + 3) / 25)); p.rect(20 - h, 5 + y, h * 2, 1, y < 3 ? G.ash[3] : y > 15 ? G.cream[1] : G.cream[2]).set(20 - h, 5 + y, G.ash[1]).set(19 + h, 5 + y, G.ash[1]); }
@@ -260,6 +314,7 @@ export function star(hue) {
 }
 export function crescent() { const p = new Px(26, 26); p.ell(13, 13, 11, 11, ['#3a9ad0', '#7be0f4', '#d0faff', '#ffffff']); return cut(p, 18, 9, 9.6).outline('#1a3a66'); }
 export function bat(up) {
+  const own = pictures[up ? 'bat0' : 'bat1']; if (own) return own;
   const p = new Px(22, 16), V = ['#2f1a52', '#5a3390', '#8f5ad0', '#c9a0ff'], y = up ? 3 : 11;
   for (const s of [-1, 1]) { p.taper([[11 + s * 3, 8], [11 + s * 7, up ? 1 : 9], [11 + s * 9, y]], 2.6, .8, V); for (const k of [5, 8]) p.taper([[11 + s * k, up ? 5 : 9], [11 + s * k, up ? 7 : 11], [11 + s * (k + .6), up ? 9 : 13]], 1.2, .4, V[1]); }
   p.ell(11, 8.5, 4, 4, V).taper([[9, 5], [8, 3], [8, 2]], 1.2, .5, V[2]).taper([[13, 5], [14, 3], [14, 2]], 1.2, .5, V[2]);
@@ -267,6 +322,7 @@ export function bat(up) {
 }
 export function lamp() { const p = new Px(11, 15), b = R.bronze; return p.rect(4, 1, 3, 1, b[3]).set(3, 2, b[3]).set(7, 2, b[3]).rect(3, 3, 5, 2, b[2]).rect(3, 3, 5, 1, b[4]).rect(2, 5, 7, 6, '#ffd25a').rect(4, 6, 3, 4, '#fff8d8').rect(2, 5, 1, 6, b[2]).rect(8, 5, 1, 6, b[2]).rect(2, 11, 7, 2, b[2]).rect(2, 11, 7, 1, b[3]).outline(); }
 export function elder() { // 옛 스승: 수염이 긴 늙은 토끼
+  if (pictures.elder) return pictures.elder;
   const p = new Px(30, 40), F = ['#7f8cc0', '#aab8e4', '#d4defa', '#ffffff'];
   p.taper([[10, 16], [6, 12], [4, 18]], 3.4, 2.2, F).taper([[20, 16], [22, 7], [21, 2]], 3.4, 2.2, F);
   p.ell(15, 31, 12, 9, ['#4a5a9c', '#6b7cc0', '#93a4dc', '#c0ccf4'], (x, y) => y <= 38).ell(15, 20, 9.8, 7.6, F);
@@ -444,8 +500,39 @@ export function frame() {
   return p;
 }
 
+function rug(p, fx, fy, fw, fh, th, rnd) {
+  const rw = 40, rx = fx + Math.floor((fw - rw) / 2), G = th.rug;
+  for (let y = fy; y < fy + fh; y++) for (let x = 0; x < rw; x++) {
+    if (rnd() < .05 || ((x < 1 || x > rw - 2) && rnd() < .4)) continue;
+    p.set(rx + x, y, x === 2 || x === rw - 3 ? '#8c5a41' : x < 5 || x > rw - 6 ? G[0] : G[(x + y) % 7 && rnd() > .06 ? 1 : 0]);
+  }
+  for (let y = fy + 20; y < fy + fh - 20; y += 44) { p.ell(rx + 20, y, 8, 8, G[2]); p.ell(rx + 24, y - 2, 7, 7, G[1]); p.ell(rx + 28, y - 5, 1.2, 1.2, '#a8652f'); }
+}
+function water(p, fx, fy, fw, fh, th, rnd) { // 거울 호수: 잔물결, 물에 비친 달, 연잎
+  const S = th.stone, M = th.moss;
+  for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) {
+    const v = Math.sin((x - fx) * .07 + Math.sin(y * .11) * 1.8) + Math.sin(y * .34 + (x - fx) * .03) + (BAYER[y & 3][x & 3] / 16 - .5) * .7;
+    p.set(x, y, S[v > 1.55 ? 3 : v > .5 ? 2 : v > -.9 ? 1 : 0]);
+  }
+  const cx = fx + fw / 2, cy = fy + fh * .4; // 물결에 부서진 달
+  for (let y = -34; y <= 34; y++) { const r = Math.sqrt(34 * 34 - y * y) + Math.sin(y * .9) * 5; if (y % 5 === 0) continue; for (let x = -r; x < r; x++) if (rnd() > .12 + Math.abs(y) / 90) p.set(cx + x + Math.sin(y * .5) * 3, cy + y, y % 5 === 1 || rnd() < .25 ? S[4] : S[3]); }
+  for (const [u, v, r] of [[.1, .14, 9], [.9, .22, 11], [.07, .5, 10], [.93, .58, 8], [.12, .8, 11], [.88, .84, 9]]) {
+    const x = fx + fw * u, y = fy + fh * v;
+    p.ell(x, y + 1, r + 1, r * .62 + 1, S[0]).ell(x, y, r, r * .62, [M[0], M[1], M[2]], (X, Y) => !(X > x && Math.abs(Y - y) < (X - x) * .35) && X >= fx && X < fx + fw);
+    if (r > 9) p.ell(x - 2, y - 3, 3, 2.4, ['#c2487e', '#ff8ac0', '#ffe0f0']);
+  }
+}
+function surface(p, fx, fy, fw, fh, th, rnd) { // 달의 뒷면: 고운 흙과 구덩이
+  const S = th.stone;
+  for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) { const v = Math.sin(x * .05 + y * .02) + Math.sin(y * .06 - x * .03) + (BAYER[y & 3][x & 3] / 16 - .5) * 1.4; p.set(x, y, S[v > .9 ? 2 : v > -1 ? 1 : 0]); if (rnd() < .012) p.set(x, y, S[3]); }
+  for (const [u, v, r] of [[.2, .12, 15], [.75, .2, 22], [.35, .38, 11], [.9, .47, 13], [.14, .58, 20], [.6, .66, 16], [.86, .82, 12], [.3, .86, 13]]) {
+    const x = fx + fw * u, y = fy + fh * v, on = (X, Y) => X >= fx && X < fx + fw && Y < fy + fh;
+    p.ell(x, y, r, r * .72, S[3], on).ell(x - .8, y - .8, r - 1, r * .72 - 1, S[0], on).ell(x + 1.4, y + 1.6, r - 3, r * .72 - 2.6, S[1], on);
+  }
+}
+
 // 달빛 지하묘지: 낭떠러지 위로 난 돌길과 몬스터가 나오는 문
-export function scenery(w, h, fx, fy, fw, fh, th, rows) {
+export function scenery(w, h, fx, fy, fw, fh, th, rows, look = 'crypt') {
   const p = new Px(w, h); let s = 77;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, A = th.abyss, S = th.stone, B = th.bronze;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) p.p[y * w + x] = A[Math.min(2, Math.floor((y / h) * 1.7 + BAYER[y & 3][x & 3] / 16))];
@@ -462,15 +549,11 @@ export function scenery(w, h, fx, fy, fw, fh, th, rows) {
     }
     if (rnd() < .2) { let cx = x + 5 + rnd() * 14, cy = y + 2; for (let i = 0; i < 9; i++) { if (cx > fx && cx < fx + fw) p.set(cx, cy, S[0]); cx += Math.round(rnd() * 2 - 1); cy += 1; } }
   }
+  if (look !== 'crypt') { look === 'lake' ? water(p, fx, fy, fw, fh, th, rnd) : surface(p, fx, fy, fw, fh, th, rnd); }
   // 닳은 융단과 초승달 무늬
-  const rw = 40, rx = fx + Math.floor((fw - rw) / 2), G = th.rug;
-  for (let y = fy; y < fy + fh; y++) for (let x = 0; x < rw; x++) {
-    if (rnd() < .05 || ((x < 1 || x > rw - 2) && rnd() < .4)) continue;
-    p.set(rx + x, y, x === 2 || x === rw - 3 ? '#8c5a41' : x < 5 || x > rw - 6 ? G[0] : G[(x + y) % 7 && rnd() > .06 ? 1 : 0]);
-  }
-  for (let y = fy + 20; y < fy + fh - 20; y += 44) { p.ell(rx + 20, y, 8, 8, G[2]); p.ell(rx + 24, y - 2, 7, 7, G[1]); p.ell(rx + 28, y - 5, 1.2, 1.2, '#a8652f'); }
+  if (look === 'crypt') rug(p, fx, fy, fw, fh, th, rnd);
   // 이끼
-  for (let i = 0; i < 30; i++) { const side = rnd() < .5, y = fy + rnd() * fh; for (let j = 0; j < 16; j++) { const d = rnd() * rnd() * 16, x = side ? fx + d : fx + fw - 1 - d; p.set(x, Math.min(fy + fh - 1, y + rnd() * 7), th.moss[Math.floor(rnd() * 3)]); } }
+  if (look !== 'moon') for (let i = 0; i < 30; i++) { const side = rnd() < .5, y = fy + rnd() * fh; for (let j = 0; j < 16; j++) { const d = rnd() * rnd() * 16, x = side ? fx + d : fx + fw - 1 - d; p.set(x, Math.min(fy + fh - 1, y + rnd() * 7), th.moss[Math.floor(rnd() * 3)]); } }
   // 청동 난간과 기둥
   for (const [x, dir] of [[fx - 5, 1], [fx + fw, -1]]) {
     p.rect(x, fy - 2, 5, fh + 4, INK).rect(x + 1, fy - 2, 3, fh + 4, B[2]).rect(x + 1, fy - 2, 1, fh + 4, B[3]).rect(x + 3, fy - 2, 1, fh + 4, B[1]);

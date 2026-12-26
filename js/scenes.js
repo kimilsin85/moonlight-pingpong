@@ -91,3 +91,23 @@ export function finale(v, s, game) {
     if (s.t > 1.5) { g.globalAlpha = .7 + .3 * Math.sin(T * 6); v.label('화면을 눌러 마지막 한 발!', W / 2, 292, 23, '#ffd25a', 7); g.globalAlpha = 1; }
   }
 }
+
+// 장과 장 사이: n 0 묘지에서 호수로, 1 호수에서 달로
+export function gap(v, s) {
+  const t = s.t, g = v.g, T = v.time;
+  sky(v, s.n ? .35 : 0, s.n ? 118 : 150, 0);
+  if (!s.n) {
+    const a = span(t, .5, 2) * (1 - span(t, 7.6, 9)), go = span(t, 8.6, 12.4);
+    v.put(v.crypt, 74, 402); v.glow(74, 420, 90, '#7be6d2', .5 + .15 * Math.sin(T * 3)); // 열린 문
+    g.globalAlpha = a; v.put(v.elder, 120, 372 - span(t, 7.6, 9) * 60, 1.15); g.globalAlpha = 1; v.glow(120, 380, 90, '#c9d8ff', .4 * a);
+    g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { g.globalAlpha = span(t, 8, 10) * (.25 + .2 * Math.sin(T * 3 + i)); g.fillStyle = '#4fb8ff'; g.fillRect(250 + Math.sin(T + i) * 8, 446 + i * 7, 110, 3); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; // 멀리 보이는 호수
+    hare(v, 196 + go * 110, 424 - (go > 0 && go < 1 ? Math.abs(Math.sin(t * 9)) * 7 : 0), go ? .3 : -.3);
+  } else {
+    const k = span(t, 7.4, 11.6), at = i => [70 + i * 13, 424 - i * 30]; // 달길을 밟고 오른다
+    for (let i = 0; i < 10; i++) { const [x, y] = at(i), a = span(t, 5 + i * .22, 6 + i * .22); v.glow(x, y + 34, 34, '#fff3b8', .55 * a); g.globalAlpha = a; g.fillStyle = '#fff3b8'; g.fillRect(x - 20, y + 32, 40, 5); g.fillStyle = '#ffd25a'; g.fillRect(x - 16, y + 37, 32, 2); g.globalAlpha = 1; }
+    const f = k * 9, i = Math.min(8, Math.floor(f)), u = f - i, [ax, ay] = at(i), [bx, by] = at(i + 1), z = k > 0 ? 1 - k * .45 : 1;
+    g.save(); g.translate(ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(Math.PI * u) * 18); g.scale(z, z); hare(v, 0, 0, .2); g.restore();
+  }
+  if (t > s.end - .8) { g.globalAlpha = span(t, s.end - .8, s.end); g.fillStyle = '#05040a'; g.fillRect(0, -2, W, H + 4); g.globalAlpha = 1; }
+  caption(v, s.lines, t);
+}

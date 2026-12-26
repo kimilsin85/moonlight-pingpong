@@ -1,0 +1,111 @@
+{
+ "list": [
+  {
+   "id": "crypt",
+   "name": "달빛 묘지",
+   "first": 1,
+   "waves": 9,
+   "balls": 2,
+   "monsters": [
+    "mushroom",
+    "slime",
+    "lantern",
+    "skull",
+    "eye",
+    "knight"
+   ],
+   "per": 2
+  },
+  {
+   "id": "lake",
+   "name": "거울 호수",
+   "first": 11,
+   "waves": 7,
+   "balls": 1,
+   "monsters": [
+    "crab",
+    "lily",
+    "frog"
+   ],
+   "per": 3,
+   "hp": [
+    6000,
+    12500
+   ],
+   "tint": "#4fb8ff",
+   "boss": {
+    "name": "월영 잉어",
+    "hp": 420000,
+    "halfWidth": 60,
+    "halfHeight": 50,
+    "speed": 8,
+    "sway": 88,
+    "swayTime": 5.2,
+    "dive": 9,
+    "diveTime": 1.5,
+    "summon": "jelly",
+    "summonEvery": 6,
+    "shoot": "rain",
+    "shots": 2,
+    "shotsAngry": 3,
+    "shotSpeed": 165,
+    "shootEvery": 3.6,
+    "rise": "월영 잉어가 떠올랐다!",
+    "eyes": [
+     25,
+     -7
+    ],
+    "enterY": 72,
+    "dot": 1.43
+   }
+  },
+  {
+   "id": "moon",
+   "name": "달의 뒷면",
+   "first": 19,
+   "waves": 7,
+   "balls": 1,
+   "monsters": [
+    "rock",
+    "moth",
+    "mask"
+   ],
+   "per": 3,
+   "hp": [
+    13000,
+    25000
+   ],
+   "tint": "#c08bff",
+   "boss": {
+    "name": "그믐",
+    "hp": 900000,
+    "halfWidth": 62,
+    "halfHeight": 60,
+    "speed": 7,
+    "sway": 40,
+    "swayTime": 7,
+    "summon": "fox",
+    "summonEvery": 6,
+    "shoot": "ring",
+    "shots": 5,
+    "shotsAngry": 6,
+    "shotSpeed": 135,
+    "shootEvery": 4,
+    "weakAt": 1,
+    "dark": 11,
+    "darkTime": 3.2,
+    "rise": "그믐이 눈을 떴다!",
+    "eyes": [
+     23.5,
+     -15
+    ],
+    "enterY": 78,
+    "dot": 0.88
+   }
+  }
+ ],
+ "reward": {
+  "gems": 12,
+  "friend": 1
+ }
+}
