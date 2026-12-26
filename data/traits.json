@@ -1,0 +1,18 @@
+{
+  "list": [
+    { "id": "hard", "from": 3, "name": "바위 골렘", "text": "체력 2배, 보석 2개" },
+    { "id": "bomb", "from": 4, "name": "폭탄 벌레", "text": "처치하면 주변까지 폭발" },
+    { "id": "dice", "from": 5, "one": true, "name": "주사위 몬스터", "text": "처치한 순간의 눈이 효과" },
+    { "id": "heal", "from": 6, "one": true, "name": "치유 사제", "text": "주변을 회복, 먼저 처치" },
+    { "id": "shield", "from": 7, "name": "방패병", "text": "아래에서 맞은 공은 피해 절반" }
+  ],
+  "hardHp": 2,
+  "healEvery": 3,
+  "healRate": 0.1,
+  "shieldRate": 0.5,
+  "diceTurn": 0.35,
+  "diceHeal": 0.2,
+  "diceBalls": 3,
+  "diceTime": 10,
+  "gold": { "from": 3, "first": 45, "every": [55, 80], "hp": 1.6, "speed": 92, "y": 120, "turns": 3, "gems": 6 }
+}

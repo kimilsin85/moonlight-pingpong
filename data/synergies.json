@@ -1,0 +1,74 @@
+[
+  {
+    "id": "shard",
+    "need": [
+      "split",
+      "blast"
+    ],
+    "name": "파편탄",
+    "text": "작은 공이 처음 맞힌 자리에서 폭발"
+  },
+  {
+    "id": "shock",
+    "need": [
+      "poison",
+      "bolt"
+    ],
+    "name": "감전",
+    "text": "번개가 중독된 몬스터에게 최대 6번 이어짐"
+  },
+  {
+    "id": "volley",
+    "need": [
+      "pierce",
+      "balls"
+    ],
+    "name": "일제 사격",
+    "text": "공 발사 간격이 절반으로 감소"
+  },
+  {
+    "id": "starfire",
+    "need": [
+      "missile",
+      "meteor"
+    ],
+    "name": "별불",
+    "text": "미사일과 별의 폭발 범위 30% 증가"
+  },
+  {
+    "id": "halo",
+    "need": [
+      "blade",
+      "orbit"
+    ],
+    "name": "달무리",
+    "text": "등불이 도는 범위 40% 증가"
+  },
+  {
+    "id": "shatter",
+    "need": [
+      "frost",
+      "blast"
+    ],
+    "name": "파쇄",
+    "text": "적이 느려진 동안 폭발 피해 2배"
+  },
+  {
+    "id": "snipe",
+    "need": [
+      "pierce",
+      "crit"
+    ],
+    "name": "저격",
+    "text": "뚫을 때마다 그 공의 치명타 확률 10%p 증가"
+  },
+  {
+    "id": "rebound",
+    "need": [
+      "bounce",
+      "heavy"
+    ],
+    "name": "되치기",
+    "text": "바닥에서 튀어 오른 공의 피해 50% 증가"
+  }
+]

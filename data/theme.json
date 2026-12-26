@@ -1,0 +1,128 @@
+{
+  "stone": [
+    "#1b2733",
+    "#26364a",
+    "#33475c",
+    "#435b70",
+    "#58748a"
+  ],
+  "moss": [
+    "#1f4a45",
+    "#2f6d5f",
+    "#4c9a7c"
+  ],
+  "rug": [
+    "#3a1730",
+    "#56213f",
+    "#7a3050"
+  ],
+  "bronze": [
+    "#3b1d18",
+    "#6e3a22",
+    "#a8652f",
+    "#dc9a48",
+    "#ffdc92"
+  ],
+  "abyss": [
+    "#0b0914",
+    "#130f22",
+    "#1d1732"
+  ],
+  "glow": "#ff8a5c",
+  "danger": "#ff5a4a",
+  "ball": "#f4fbff",
+  "trail": "#e6dcff",
+  "moon": "#7be6d2",
+  "ink": "#fff4e0",
+  "outline": "#0c0812",
+  "monsters": [
+    "mushroom",
+    "slime",
+    "lantern",
+    "skull",
+    "eye",
+    "knight"
+  ],
+  "bits": {
+    "mushroom": [
+      "#58d1c4",
+      "#f0dfc2",
+      "#23807f"
+    ],
+    "slime": [
+      "#9be35a",
+      "#4fa83c",
+      "#e8ffb0"
+    ],
+    "lantern": [
+      "#ffd25a",
+      "#dc9a48",
+      "#fff3b8"
+    ],
+    "skull": [
+      "#f0e4cc",
+      "#b9a68c",
+      "#ff5a4a"
+    ],
+    "eye": [
+      "#ef6a86",
+      "#a02a55",
+      "#fff0f0"
+    ],
+    "knight": [
+      "#a58be8",
+      "#5b4a9c",
+      "#7ef0ff"
+    ],
+    "bat": [
+      "#c9a0ff",
+      "#5a3390",
+      "#ff8ac0"
+    ],
+    "hard": [
+      "#b9c5cf",
+      "#7d8a98",
+      "#4c9a7c"
+    ],
+    "bomb": [
+      "#4a4160",
+      "#ffb52e",
+      "#ff5a4a"
+    ],
+    "dice": [
+      "#a06ae0",
+      "#dcc0ff",
+      "#fff"
+    ],
+    "heal": [
+      "#3fc48a",
+      "#b8ffd8",
+      "#ff5a7a"
+    ],
+    "shield": [
+      "#dc9a48",
+      "#3f74ad",
+      "#b6a3f2"
+    ],
+    "gold": [
+      "#ffd23e",
+      "#fff8c0",
+      "#dc8a1c"
+    ]
+  },
+  "gem": "#d98cff",
+  "gold": "#ffd25a",
+  "poison": "#9be35a",
+  "bolt": "#fff07a",
+  "fire": "#ff9a4a",
+  "smash": "#ff6fae",
+  "weak": "#ff5a4a",
+  "missile": "#ff9a3c",
+  "star": "#ffe25a",
+  "blade": "#a8f0ff",
+  "orbit": "#ffcf70",
+  "crit": "#ff7a3a",
+  "frost": "#9ae4ff",
+  "mend": "#7bf0a8",
+  "quake": "#ffb052"
+}

@@ -1,0 +1,17 @@
+{
+  "stages": [
+    { "from": 1, "to": 3, "speed": 15, "gap": 46, "trait": 0.1, "sets": ["pair", "zigzag", "arrow", "wings"] },
+    { "from": 4, "to": 6, "speed": 16, "gap": 38, "trait": 0.15, "sets": ["zigzag", "arrow", "stairs", "gate", "wings"] },
+    { "from": 7, "to": 99, "speed": 17, "gap": 30, "trait": 0.2, "sets": ["stairs", "gate", "wall", "fang", "arrow"] }
+  ],
+  "formations": {
+    "pair": [".x...x.", "..x.x.."],
+    "zigzag": ["x.x.x.x", ".x.x.x."],
+    "arrow": ["...x...", "..x.x..", ".x...x."],
+    "wings": ["xx...xx", ".x...x."],
+    "stairs": ["xxx....", "..xxx..", "....xxx"],
+    "gate": ["xx.x.xx", "xx...xx"],
+    "wall": ["xxx.xxx", ".xx.xx."],
+    "fang": ["x..x..x", "xx.x.xx", ".xxxxx."]
+  }
+}

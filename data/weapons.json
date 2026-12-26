@@ -1,0 +1,53 @@
+{
+  "missile": {
+    "every": 1.7,
+    "damage": 42,
+    "radius": 46,
+    "speed": 430,
+    "turn": 9,
+    "life": 3
+  },
+  "meteor": {
+    "every": 2.3,
+    "damage": 52,
+    "radius": 54,
+    "fall": 0.55
+  },
+  "blade": {
+    "every": 2.1,
+    "damage": 26,
+    "radius": 26,
+    "speed": 430,
+    "out": 0.85,
+    "again": 0.22
+  },
+  "orbit": {
+    "damage": 16,
+    "radius": 20,
+    "range": 86,
+    "spin": 3.1,
+    "again": 0.28
+  },
+  "barrage": {
+    "count": 8,
+    "every": 1.25
+  },
+  "cyclone": {
+    "count": 8,
+    "min": 60,
+    "max": 330,
+    "period": 3.4,
+    "damage": 30
+  },
+  "swarm": {
+    "from": 2,
+    "every": 11,
+    "count": [
+      10,
+      18
+    ],
+    "hp": 0.12,
+    "speed": 46,
+    "sway": 24
+  }
+}

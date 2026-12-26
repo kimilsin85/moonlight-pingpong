@@ -1,0 +1,10 @@
+{
+  "phases": {
+    "crescent": { "name": "초승달", "text": "공이 몬스터 쪽으로 휘어 날아갑니다", "turn": 2.2 },
+    "half": { "name": "반달", "text": "쏜 공이 처음 맞힐 때 둘로 갈라집니다" },
+    "full": { "name": "보름달", "text": "공이 거대해지고 피해가 1.6배가 됩니다", "radius": 12, "rate": 1.6 }
+  },
+  "order": ["crescent", "half", "full"],
+  "surge": { "min": 3, "max": 10, "gap": 1, "rate": 0.11, "fullRate": 0.16, "bossRate": 0.5, "wind": 0.16, "life": 0.45, "lifeEach": 0.045, "tick": 0.07, "half": 7, "halfEach": 1.6, "fullHalf": 34, "bounce": 2, "sweep": 1.6, "hold": 0.26, "slow": 0.16, "limit": 3 },
+  "body": { "speed": 640, "life": 0.9, "rate": 0.25, "hits": 2, "reach": 42, "score": 0.5 }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "철문",
+  "wave": 10,
+  "hp": 125000,
+  "halfWidth": 76,
+  "halfHeight": 50,
+  "enterY": 54,
+  "speed": 8,
+  "summonEvery": 5,
+  "summonHp": 0.35,
+  "shootEvery": 4,
+  "warn": 0.9,
+  "shots": 3,
+  "shotsAngry": 5,
+  "shotSpeed": 175,
+  "shotSpread": 0.3,
+  "weakEvery": 3,
+  "weakRate": 2,
+  "percentRate": 0.1,
+  "reflectRate": 0.03,
+  "score": 5000,
+  "blastRate": 0.2
+}
