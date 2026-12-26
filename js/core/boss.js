@@ -2,6 +2,7 @@
 // 철문: 천천히 내려오며 부채꼴 눈빛 탄. 월영 잉어: 좌우로 헤엄치고 물속으로 숨으며 물줄기를 떨어뜨린다. 그믐: 약점이 처음부터 드러나고, 고리 탄을 쏘고, 빛을 삼켜 전장을 어둡게 한다.
 import { lineY, floorY } from './physics.js';
 import { setTrait } from './traits.js';
+import { flyMissile } from './missiles.js';
 
 export const bossOf = g => g.mobs.find(m => m.boss);
 
@@ -72,10 +73,12 @@ export function stepBoss(g, m, dt) {
 export function stepShots(g, dt) {
   const b = g.boss, W = g.c.cols * g.c.cell, boss = bossOf(g);
   for (const s of g.shots) {
-    const v = b.shotSpeed * (s.back ? 3.2 : 1) * dt;
-    if (s.back && boss) { const d = Math.hypot(boss.x - s.x, boss.y - s.y) || 1; s.vx = (boss.x - s.x) / d; s.vy = (boss.y - s.y) / d; }
+    const mine = s.kind === 'missile', v = (s.v || b.shotSpeed) * (mine && !s.back ? g.chill : 1) * (s.back ? 3.2 : 1) * dt;
+    if (mine) { flyMissile(g, s, dt); if (s.gone) continue; }
+    else if (s.back && boss) { const d = Math.hypot(boss.x - s.x, boss.y - s.y) || 1; s.vx = (boss.x - s.x) / d; s.vy = (boss.y - s.y) / d; }
     s.x += s.vx * v; s.y += s.vy * v;
     if (s.back) {
+      if (mine) continue;
       if (!boss) s.gone = true;
       else if (Math.abs(s.x - boss.x) < boss.hw && Math.abs(s.y - boss.y) < boss.hh) { s.gone = true; g.hurt(boss, Math.round(boss.max * b.reflectRate), 'smash'); }
     } else if ((s.x - g.x) ** 2 + (s.y - g.y) ** 2 < 24 ** 2) {

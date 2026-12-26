@@ -1,5 +1,6 @@
 {
-  "afterWaves": [3, 6, 9, 13, 16, 21, 24],
+  "afterWaves": [3, 7, 13, 16, 21, 24],
+  "perChapter": 2,
   "luck": 0.2,
   "none": { "id": "ball1", "name": "공 +1", "text": "모두 다른 눈입니다. 위로 선물을 받습니다." },
   "pair": [

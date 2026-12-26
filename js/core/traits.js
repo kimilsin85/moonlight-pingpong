@@ -79,7 +79,7 @@ export function traitKill(g, m) {
   const T = g.d.traits;
   if (m.gold) {
     for (let i = 0; i < T.gold.gems; i++) g.gems.push({ id: g.nextId++, x: Math.max(16, Math.min(g.c.cols * g.c.cell - 16, m.x + (i - T.gold.gems / 2) * 16)), y: m.y, t: 0, pull: true });
-    g.todo.push('gold'); // 주사위를 한 번 더 굴린다.
+    if (g.rolls < g.d.dice.perChapter) g.todo.push('gold'); // 주사위를 한 번 더 굴린다.
   }
   if (m.trait === 'hard') g.gems.push({ id: g.nextId++, x: Math.min(g.c.cols * g.c.cell - 12, m.x + 14), y: Math.max(0, m.y), t: 0 });
   if (m.trait === 'jelly') {

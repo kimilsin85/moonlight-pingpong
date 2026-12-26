@@ -31,7 +31,7 @@ export class Renderer {
     this.s = this.k * d;
     this.glows = {}; this.shadows = [];
     this.booms = Object.fromEntries(['fire', 'pink', 'moon', 'gold'].map(h => [h, [0, 1, 2, 3, 4, 5].map(i => this.fit(art.boom(i, h)))]));
-    this.carrot = this.fit(art.missile(), 1.7); this.stars = ['gold', 'moon', 'pink'].map(h => this.fit(art.star(h))); this.moonblade = this.fit(art.crescent()); this.bats = [true, false].map(v => this.fit(art.bat(v), this.dot('bat0', art.bat(v), 56, 40))); this.batHot = this.fit(art.bat(true).white(), this.dot('bat0', art.bat(true), 56, 40));
+    this.carrot = this.fit(art.missile(), 1.7); this.rockets = [false, true].map(v => this.fit(art.rocket(v), 1.8)); this.stars = ['gold', 'moon', 'pink'].map(h => this.fit(art.star(h))); this.moonblade = this.fit(art.crescent()); this.bats = [true, false].map(v => this.fit(art.bat(v), this.dot('bat0', art.bat(v), 56, 40))); this.batHot = this.fit(art.bat(true).white(), this.dot('bat0', art.bat(true), 56, 40));
     this.pals = Object.fromEntries(Object.keys(art.friends).map(k => [k, this.fit(art.friend(k), this.dot(k, art.friend(k), 70, 60))]));
     this.lamp = this.fit(art.lamp(), 1.7); this.glide = this.fit(art.glide(), this.dot('glide', art.glide(), 84, 72)); this.elder = this.fit(art.elder(), this.dot('elder', art.elder(), 70, 86)); this.souls = [0, 1, 2].map(i => this.fit(art.soul(i)));
     this.sky = null; // 이야기 배경은 처음 쓸 때 그린다.
@@ -131,6 +131,7 @@ export class Renderer {
       g.fillStyle = '#0c081288'; g.beginPath(); g.ellipse(x, y + 21, 23, 6, 0, 0, 7); g.fill();
       const z = m.mini ? .56 : 1; this.put(f > .01 ? this.hot[kind] : this.mon[kind], x, y - 1 - 26 * bob, (1 - bob - f) * z, (1 + bob - f) * z);
       if (m.psn) { g.fillStyle = th.poison; g.globalAlpha = .85; for (let i = 0; i < Math.min(5, Math.ceil(m.psn / 2)); i++) { const u = (T * .9 + i * .37 + m.id * .13) % 1; g.fillRect(x - 18 + (i * 17 + m.id * 5) % 36, y + 8 - u * 34, 4, 4); } g.globalAlpha = 1; }
+      if (m.fire > 0) { const u = 1 - m.fire / game.d.chapters.missile.warn; this.glow(x, y, 50, th.danger, .5 + .5 * Math.sin(T * 26)); g.globalAlpha = .9; g.strokeStyle = th.danger; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 40 - 18 * u, 0, 7); g.stroke(); g.globalAlpha = 1; } // 쏘기 전 예고
       if (m.trait) this.aura(m, x, y, game);
       if (game.chill < 1) { g.globalAlpha = game.stopT > 0 ? .5 : .24; g.fillStyle = th.frost; g.fillRect(x - 24, y - 24, 48, 48); g.globalAlpha = .9; g.fillStyle = '#fff'; for (let i = 0; i < (game.stopT > 0 ? 5 : 2); i++) g.fillRect(x - 20 + (i * 23 + m.id * 11) % 40, y - 20 + (i * 17 + m.id * 7) % 34, 4, 4); g.globalAlpha = 1; }
       this.label(m.hp, x, y + (m.mini ? 12 : 17), m.mini ? 12 : m.hp > 9999 ? 13 : 14, m.hp < m.max ? '#ffd25a' : th.ink, 4);
@@ -170,7 +171,9 @@ export class Renderer {
     this.over(fx);
     if (scene) { scenes.finale(this, scene, game); this.over(fx); }
     // 보스의 탄은 폭발에 가려지지 않게 맨 위에 그린다.
-    for (const s of game.shots) { this.glow(s.x, s.y, 40, s.back ? th.smash : th.danger, .6); g.globalAlpha = .35; g.fillStyle = s.back ? th.smash : th.danger; g.beginPath(); g.arc(s.x, s.y, 17 + Math.sin(T * 20 + s.id) * 2, 0, 7); g.fill(); g.globalAlpha = 1; this.put(this.orb[+!!s.back], s.x, s.y); }
+    for (const s of game.shots) { this.glow(s.x, s.y, 40, s.back ? th.smash : th.danger, .6); g.globalAlpha = .35; g.fillStyle = s.back ? th.smash : th.danger; g.beginPath(); g.arc(s.x, s.y, 17 + Math.sin(T * 20 + s.id) * 2, 0, 7); g.fill(); g.globalAlpha = 1; if (s.kind !== 'missile') { this.put(this.orb[+!!s.back], s.x, s.y); continue; }
+      g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(s.vy, s.vx)); const f = 9 + Math.sin(T * 60 + s.id) * 5; g.fillStyle = th.danger; g.fillRect(-16 - f, -3.5, f, 7); g.fillStyle = '#fff3b8'; g.fillRect(-16 - f * .6, -1.5, f * .6, 3); this.put(this.rockets[+!!s.back], 0, 0); g.restore();
+    }
     g.restore();
   }
 

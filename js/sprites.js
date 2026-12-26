@@ -482,6 +482,12 @@ export function boom(i, hue) {
   for (let y = 0; y < 44; y++) for (let x = 0; x < 44; x++) if (Math.hypot(x - 22, y - 22) < core + (BAYER[y & 3][x & 3] - 8) * .3 && hole || BAYER[y & 3][x & 3] < hole - 3) p.p[y * 44 + x] = null;
   return p;
 }
+export function rocket(back) { // 몬스터가 쏘는 미사일(오른쪽을 향함)
+  const p = new Px(20, 13), C = back ? ['#c22d6e', '#ff6fae', '#ffd0e4', '#ffffff'] : ['#5a1020', '#c8323c', '#ff7a5a', '#ffd0a0'];
+  p.taper([[5, 6], [2, 2], [1, 1]], 2, .8, C[0]).taper([[5, 6], [2, 10], [1, 11]], 2, .8, C[0]);
+  for (let x = 3; x < 19; x++) { const h = x < 13 ? 3 : (19 - x) * .55; for (let y = -Math.round(h); y <= Math.round(h); y++) p.set(x, 6 + y, C[y < -1 ? 3 : y < 1 ? 2 : 1]); }
+  return p.rect(12, 5, 3, 3, INK).set(12, 5, '#fff').rect(7, 3, 1, 7, C[0]).outline();
+}
 export function shot(back) { const p = new Px(13, 13); return p.ell(6, 6, 5.2, 5.2, back ? ['#c22d6e', '#ff6fae', '#ffd0e4', '#ffffff'] : ['#7a1020', '#e0352c', '#ff9a4a', '#fff3b8']).outline(); }
 export function heart(on) {
   const c = on ? { a: '#ff5a5a', b: '#a81f3c', c: '#ffd0c0' } : { a: '#3a2c3c', b: '#281e2c', c: '#4a3a4c' };

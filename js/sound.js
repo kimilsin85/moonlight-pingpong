@@ -43,6 +43,7 @@ export const sfx = {
   open(n) { tone(note(4 + n * 2), note(5 + n * 2), .18, 'triangle', .3); },
   smash() { tone(180, 900, .12, 'square', .2); tone(1200, 1900, .16, 'triangle', .22, .03); },
   roar() { tone(90, 38, .9, 'sawtooth', .4); tone(64, 30, 1.1, 'square', .25, .08); },
+  launch() { tone(700, 180, .16, 'sawtooth', .07); },
   shot() { tone(300, 90, .2, 'sawtooth', .18); },
   win() { [0, 2, 4, 5, 7, 9].forEach((k, i) => tone(note(4 + k), note(4 + k), .3, 'triangle', .3, i * .12)); },
   soul() { tone(note(9 + Math.floor(Math.random() * 4)), note(12), .35, 'sine', .05); },

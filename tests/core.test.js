@@ -264,3 +264,15 @@ test('새 보스: 잉어는 숨은 동안 맞지 않고 물줄기는 한 길을 
   assert.ok(hid > 60 && rain > 3); assert.ok(g.mobs.some(v => v.trait === 'jelly'));
   g = mk(26); m = bossOf(g); let dark = 0; for (let i = 0; i < 60 * 14; i++) { g.safe = 9; g.step(DT); if (m.dark > 0) dark++; } assert.ok(m.weak >= 0 && dark > 60);
 });
+
+test('몬스터 미사일: 예고 뒤에 쏘고, 공에 터지고, 받아치면 돌아가며, 맞으면 체력이 준다', () => {
+  const mk = () => { const g = still(); g.wave = 3; g.time = 41; g.mobs = [plain(1, 182, 200)]; g.fireT = 0; g.cool = 1e6; return g; };
+  const run = (g, ok) => { for (let i = 0; i < 60 * 8 && !ok(); i++) { g.untilRow = 1e6; g.time = 41; g.fireT = Math.max(g.fireT, g.shots.length ? 9 : 0); g.step(DT); } return ok(); };
+  let g = mk(); g.step(DT); assert.ok(g.mobs[0].fire > 0 && !g.shots.length); assert.ok(run(g, () => g.shots.length)); const hp = g.hp; assert.ok(run(g, () => g.hp < hp));
+  g = mk(); run(g, () => g.shots.length); const s = g.shots[0]; g.balls = [{ x: s.x, y: s.y + 6, vx: 0, vy: -1, s: 'fly', t: 0, in: [] }]; g.step(DT); assert.equal(g.shots.length, 0); assert.equal(g.hp, hp);
+  g = mk(); run(g, () => g.shots.length); g.mobs[0].hp = g.mobs[0].max = 1e6; g.shots[0].back = true; assert.ok(run(g, () => g.mobs[0].hp < 1e6)); assert.equal(g.hp, hp);
+});
+test('운명의 주사위는 장마다 두 번까지 열리고, 새 장에서 다시 센다', () => {
+  const g = still(); let n = 0; for (const k of ['dice', 'gold', 'dice', 'gold']) { g.todo.push(k); g.openNext(); if (g.phase === 'dice') { n++; rollDice(g); takeDice(g); while (g.phase === 'card') g.pick(0); } }
+  assert.equal(n, 2); assert.equal(g.phase, 'play'); g.wave = 10; g.phase = 'clear'; g.nextChapter(); assert.equal(g.rolls, 0);
+});

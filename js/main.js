@@ -34,7 +34,7 @@ async function boot(hot) {
   const { story } = cfg, { friends } = story, music = scores.music;
   const hearts = [art.heart(false), art.heart(true)].map(p => p.canvas(3).toDataURL());
   document.documentElement.style.setProperty('--frame', `url(${art.frame().canvas(3).toDataURL()})`);
-  const icon = Object.fromEntries([...Object.entries(art.icons), ['ball', art.icons.balls], ['heal', () => art.heart(true)], ...['moon', 'gold', 'smash'].map(k => [k, () => art.ball(k)]), ['base', () => art.ball()], ...['crescent', 'half', 'full'].map(k => [`moon_${k}`, () => art.lunar(k)]), ['moon_', () => art.lunar()], ['bomb', art.traits.bomb], ['die', () => art.diceMob(6)], ...Object.keys({ ...art.traits, dice: 1 }).map(k => [`mob_${k}`, () => (k === 'dice' ? art.diceMob(5) : art.monster(k))])].map(([k, f]) => [k, f().canvas(3).toDataURL()]));
+  const icon = Object.fromEntries([...Object.entries(art.icons), ['ball', art.icons.balls], ['heal', () => art.heart(true)], ...['moon', 'gold', 'smash'].map(k => [k, () => art.ball(k)]), ['base', () => art.ball()], ['rocket', () => art.rocket()], ...['crescent', 'half', 'full'].map(k => [`moon_${k}`, () => art.lunar(k)]), ['moon_', () => art.lunar()], ['bomb', art.traits.bomb], ['die', () => art.diceMob(6)], ...Object.keys({ ...art.traits, dice: 1 }).map(k => [`mob_${k}`, () => (k === 'dice' ? art.diceMob(5) : art.monster(k))])].map(([k, f]) => [k, f().canvas(3).toDataURL()]));
   $('poster').replaceChildren(...['hamster', null, 'quokka', 'squirrel'].map(m => { const c = (m ? art.friend(m) : art.rabbit(true)).canvas(8); if (!m) c.className = 'me'; return c; }));
 
   const on = {
@@ -75,6 +75,9 @@ async function boot(hot) {
     smash(e) { fx.ring(e.x, e.y, theme.smash, 70); fx.burst(e.x, e.y, [theme.smash, '#fff'], 12, 1.3); fx.spark(e.x, e.y, theme.smash, 26); fx.zoom(1); fx.text(e.x, e.y - 34, '받아치기!', 22, theme.smash, .7); fx.bump(.5); fx.kick = 1; freeze = .05; sfx.smash(); navigator.vibrate?.(25); },
     boss() { fx.text(view.W / 2, view.H * .5, game.boss.rise, 34, theme.danger, 2.6); fx.text(view.W / 2, view.H * .5 + 40, `"${lineOf().start}"`, 17, '#fff4e0', 3.6); fx.bump(1); fx.red = .6; for (let i = 0; i < 8; i++) fx.smoke(40 + i * 40, 20, 2, '#5a4a5c', 1.6); sfx.roar(); navigator.vibrate?.([80, 60, 160]); },
     warn(e) { fx.ring(e.x - 32, e.y - 10, theme.danger, 40); fx.ring(e.x + 32, e.y - 10, theme.danger, 40); },
+    aimed() { if (save.warned) return; save.warned = true; writeSave(save); notice.push({ img: icon.rocket, name: '몬스터 미사일', text: '붉게 빛나면 발사. 피하거나 공으로 격추' }); },
+    launch(e) { fx.spark(e.x, e.y, theme.danger, 16); fx.smoke(e.x, e.y, 3, '#7a3a32'); sfx.launch(); },
+    popped(e) { fx.boom(e.x, e.y, false); fx.ring(e.x, e.y, theme.fire, 40); fx.text(e.x, e.y - 18, '격추!', 16, theme.gold, .5); sfx.catch(); },
     volley(e) { fx.spark(e.x, e.y, theme.danger, 26); fx.smoke(e.x, e.y, 5, '#7a3a32'); fx.bump(.4); sfx.shot(); },
     angry() { fx.text(view.W / 2, view.H * .55, '약점이 드러났다!', 30, theme.moon, 2); fx.bump(1); sfx.roar(); },
     half() { fx.text(view.W / 2, view.H * .55 + 38, `"${lineOf().half}"`, 17, '#fff4e0', 3.4); fx.bump(1); sfx.roar(); },
@@ -125,7 +128,7 @@ async function boot(hot) {
       fx.calm || $('score').getAnimations().length || $('score').animate([{ transform: 'scale(1.18)' }, { transform: 'none' }], 140);
       fx.text(e.x, e.y, `+${e.gain}`, 21, '#ffd25a', .7);
       if (e.combo >= 3) fx.combo = { n: e.combo, t: .9 };
-      if (e.gold) { fx.boom(e.x, e.y, true, 'gold', 1.8); fx.burst(e.x, e.y, [theme.gold, '#fff8c0', '#fff'], 40, 2); fx.burstRays(e.x, e.y, theme.gold, 1.4); fx.text(view.W / 2, view.H * .42, '보물이다! 주사위 한 번 더', 25, theme.gold, 1.6); fx.zoom(1); sfx.evolve(); navigator.vibrate?.([40, 30, 60]); }
+      if (e.gold) { fx.boom(e.x, e.y, true, 'gold', 1.8); fx.burst(e.x, e.y, [theme.gold, '#fff8c0', '#fff'], 40, 2); fx.burstRays(e.x, e.y, theme.gold, 1.4); fx.text(view.W / 2, view.H * .42, game.todo.includes('gold') ? '보물이다! 주사위 한 번 더' : '보물이다!', 25, theme.gold, 1.6); fx.zoom(1); sfx.evolve(); navigator.vibrate?.([40, 30, 60]); }
       e.combo % 10 === 0 ? (sfx.combo(), fx.bump(.7)) : sfx.break();
     },
     catch(e) { fx.spark(e.x, e.y, theme.moon, 13); fx.ring(e.x, e.y, theme.moon); sfx.catch(); },

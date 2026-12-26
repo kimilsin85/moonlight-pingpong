@@ -8,10 +8,11 @@ import { phaseOf, gather, surge, stepLaser, launch, stepBodies, curve } from './
 import { giveTraits, stepTraits, turnFace, traitKill, blink } from './traits.js';
 import { stepWeapons, stepSwarm } from './weapons.js';
 import { spawnBoss, stepBoss, stepShots, bossOf, bossBreach, weakSpot } from './boss.js';
+import { stepMissiles } from './missiles.js';
 import { chapterAt, bossAt, placeOf, stepOf, monsterHp } from './chapters.js';
 
 const KEEP = ['phase', 'time', 'wave', 'hp', 'safe', 'score', 'broken', 'caught', 'combo', 'comboT', 'bestCombo', 'nextId', 'mobs', 'queue', 'untilRow', 'x', 'y', 'tx', 'aim', 'manual', 'hand', 'point', 'cool', 'balls',
-  'level', 'xp', 'gems', 'owned', 'evolved', 'rerolls', 'cards', 'todo', 'dice', 'uniq', 'magnet', 'reborn', 'poisonT', 'stormT', 'sparkT', 'judgeT', 'shots', 'won', 'continues', 'proj', 'orbs', 'timers', 'spin', 'time2', 'swarmT', 'dealt', 'since', 'power5', 'slowT', 'stopT', 'guard', 'guardT', 'quakeT', 'goldT', 'seen', 'charge', 'bodies', 'laser', 'chargeT'];
+  'level', 'xp', 'gems', 'owned', 'evolved', 'rerolls', 'cards', 'todo', 'dice', 'uniq', 'magnet', 'reborn', 'poisonT', 'stormT', 'sparkT', 'judgeT', 'shots', 'won', 'continues', 'proj', 'orbs', 'timers', 'spin', 'time2', 'swarmT', 'dealt', 'since', 'power5', 'slowT', 'stopT', 'guard', 'guardT', 'quakeT', 'goldT', 'fireT', 'rolls', 'seen', 'charge', 'bodies', 'laser', 'chargeT'];
 
 export class Game {
   constructor(cfg, seed = Date.now()) {
@@ -30,7 +31,7 @@ export class Game {
       phase: 'play', time: 0, wave: 1, hp: c.playerHp, safe: 0, score: 0, broken: 0, caught: 0,
       combo: 0, comboT: 0, bestCombo: 0, nextId: 1, mobs: [], queue: [], untilRow: 0,
       x: c.cols * c.cell / 2, tx: c.cols * c.cell / 2, y: this.home, stick: { x: 0, y: 0 }, manual: this.manual || false, hand: Math.PI / 2, aim: Math.PI / 2, point: null, cool: .4, balls: [],
-      level: 1, xp: 0, gems: [], owned: {}, evolved: [], rerolls: c.startRerolls, cards: null, todo: [], dice: null, uniq: [], magnet: c.gemMagnet, reborn: false, poisonT: 1, stormT: c.stormEvery, sparkT: 1, judgeT: c.judgeEvery, shots: [], swing: 0, won: false, continues: c.continues, proj: [], orbs: [], timers: {}, spin: 0, time2: 0, swarmT: 4, dealt: {}, since: {}, power5: [], slowT: 0, stopT: 0, guard: 0, guardT: 0, quakeT: 0, goldT: this.d.traits.gold.first + this.rng.next() * 15, seen: [], charge: 0, bodies: [], laser: null, chargeT: 0, lock: null,
+      level: 1, xp: 0, gems: [], owned: {}, evolved: [], rerolls: c.startRerolls, cards: null, todo: [], dice: null, uniq: [], magnet: c.gemMagnet, reborn: false, poisonT: 1, stormT: c.stormEvery, sparkT: 1, judgeT: c.judgeEvery, shots: [], swing: 0, won: false, continues: c.continues, proj: [], orbs: [], timers: {}, spin: 0, time2: 0, swarmT: 4, dealt: {}, since: {}, power5: [], slowT: 0, stopT: 0, guard: 0, guardT: 0, quakeT: 0, goldT: this.d.traits.gold.first + this.rng.next() * 15, fireT: 3, rolls: 0, seen: [], charge: 0, bodies: [], laser: null, chargeT: 0, lock: null,
     });
     this.addBalls(c.startBalls);
     // 처음부터 두 무리가 내려와 있는 상태로 시작한다.
@@ -136,6 +137,7 @@ export class Game {
     for (const m of this.mobs) if (!m.boss && !m.small) m.y += fall;
     stepSwarm(this, dt);
     stepTraits(this, dt);
+    stepMissiles(this, dt);
     if (boss) { if (!this.stopT) stepBoss(this, boss, dt); }
     else if (!this.todo.includes('boss')) {
       this.untilRow -= fall;
@@ -403,7 +405,9 @@ export class Game {
     while (this.phase === 'play' && this.todo.length) {
       const k = this.todo.shift();
       if (k === 'boss') { spawnBoss(this); continue; }
-      if (k === 'dice' || k === 'gold') { this.rerolls++; this.dice = makeDice(k === 'gold'); this.phase = 'dice'; this.emit('dice'); return; }
+      if (k === 'dice' || k === 'gold') {
+        if (this.rolls >= this.d.dice.perChapter) continue; // 운명의 주사위는 장마다 두 번까지
+        this.rolls = (this.rolls || 0) + 1; this.rerolls++; this.dice = makeDice(k === 'gold'); this.phase = 'dice'; this.emit('dice'); return; }
       this.cards = { up: k === 'up', list: makeCards(this, k === 'up') };
       if (!this.cards.list.length) { this.cards = null; this.addBalls(1); continue; } // 올릴 능력이 없으면 공 +1
       this.phase = 'card';

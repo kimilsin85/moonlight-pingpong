@@ -14,7 +14,12 @@
     "eye",
     "knight"
    ],
-   "per": 2
+   "per": 2,
+   "fire": {
+    "every": 4.2,
+    "count": 1,
+    "max": 2
+   }
   },
   {
    "id": "lake",
@@ -54,7 +59,12 @@
     "enterY": 72,
     "dot": 1.43
    },
-   "rate": 2.1
+   "rate": 2.1,
+   "fire": {
+    "every": 3.6,
+    "count": 1,
+    "max": 3
+   }
   },
   {
    "id": "moon",
@@ -95,10 +105,24 @@
     "enterY": 78,
     "dot": 0.88
    },
-   "rate": 3
+   "rate": 3,
+   "fire": {
+    "every": 3.2,
+    "count": 2,
+    "max": 4
+   }
   }
  ],
  "reward": {
   "friend": 0
+ },
+ "missile": {
+  "from": 2,
+  "warn": 0.8,
+  "speed": 165,
+  "near": 130,
+  "pop": 17,
+  "score": 30,
+  "backRate": 1.5
  }
 }
